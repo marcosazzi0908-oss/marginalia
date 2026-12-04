@@ -1,0 +1,1765 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8A3B2E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Marginália</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* Marginália — caderno de leitura atenta.
+   Layout: barra fixa em cima (marca + 3 abas); conteúdo central até 1200px.
+   Mesa no tablet deitado/PC: texto à esquerda, painel de investigação à direita. Em pé: um embaixo do outro. */
+:root {
+  --bg: #F4EFE6; --paper: #FFFDF8; --paper-2: #FAF5EC; --ink: #231F1A; --muted: #6B6258; --line: #E2D9CA; --line-2: #D2C6B3;
+  --accent: #8A3B2E; --accent-soft: #F3E2DC; --accent-ink: #FFFFFF; --ok: #2F6B3A; --sel: #FFE7A3; --shadow: 0 10px 30px rgba(60, 40, 20, .12);
+  --c-som: #C0552B; --c-figura: #7A4BC2; --c-sintaxe: #2D6FB5; --c-campo: #3C8A4E; --c-tensao: #B8860B; --c-voz: #B83B7A;
+  --f-titulo: "Fraunces", Georgia, serif; --f-texto: "Literata", Georgia, "Times New Roman", serif; --f-ui: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --r: 14px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #17140F; --paper: #211D17; --paper-2: #1B1813; --ink: #EDE5D8; --muted: #A99D8C; --line: #3A332A; --line-2: #4A4236;
+  --accent: #E09A7F; --accent-soft: #3B2721; --accent-ink: #1B110D; --ok: #8CCB97; --sel: #5A4A16; --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  --c-som: #F08A5D; --c-figura: #B696F2; --c-sintaxe: #74A8E8; --c-campo: #7CC98D; --c-tensao: #E6BE4A; --c-voz: #EE82B8; color-scheme: dark; } }
+
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); }
+body { font: 17px/1.5 var(--f-ui); -webkit-tap-highlight-color: transparent; }
+button, input, textarea, select { font: inherit; color: inherit; }
+h1, h2, h3 { font-family: var(--f-titulo); font-weight: 650; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.5rem; } h3 { font-size: 1.12rem; }
+p { margin: .4em 0; }
+.muted { color: var(--muted); } .small { font-size: .88rem; }
+
+/* ── barra ── */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 18px; }
+.marca { font: italic 500 1.55rem var(--f-titulo); color: var(--accent); letter-spacing: .01em; margin-right: auto; display: flex; align-items: center; gap: 8px; }
+.marca small { font: 400 .8rem var(--f-ui); color: var(--muted); font-style: normal; }
+.abas { display: flex; gap: 4px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.abas button { border: 0; background: none; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; color: var(--muted); }
+.abas button[aria-current="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.icone { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; width: 40px; height: 40px; cursor: pointer; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 20px 18px 80px; }
+
+/* ── peças comuns ── */
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; }
+.btn { border: 1px solid var(--line-2); background: var(--paper); border-radius: 10px; padding: 9px 15px; cursor: pointer; font-weight: 600; }
+.btn:hover { border-color: var(--accent); }
+.btn.pri { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.fino { padding: 5px 10px; font-weight: 500; font-size: .92rem; }
+.btn.perigo { color: #B3261E; }
+.btn:disabled { opacity: .45; cursor: default; }
+.link { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; font-weight: 600; }
+.linha { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.entre { justify-content: space-between; }
+.pilha > * + * { margin-top: 12px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+label.campo { display: block; font-weight: 600; font-size: .92rem; }
+label.campo > span { display: block; margin-bottom: 4px; }
+input[type=text], input[type=number], textarea, select { width: 100%; border: 1px solid var(--line-2); background: var(--paper-2); border-radius: 10px; padding: 9px 11px; }
+textarea { resize: vertical; min-height: 70px; line-height: 1.45; }
+input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 1px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-2); background: var(--paper); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: .92rem; font-weight: 600; }
+.chip .pt { width: 10px; height: 10px; border-radius: 50%; background: var(--cor, var(--muted)); }
+.chip[aria-pressed="true"] { background: color-mix(in srgb, var(--cor, var(--accent)) 16%, var(--paper)); border-color: var(--cor, var(--accent)); }
+.chip.off { opacity: .45; }
+.etiqueta { display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.vazio { text-align: center; padding: 34px 16px; color: var(--muted); border: 1px dashed var(--line-2); border-radius: var(--r); }
+.aviso { background: var(--paper-2); border-left: 4px solid var(--c-tensao); border-radius: 8px; padding: 10px 14px; font-size: .95rem; }
+
+/* ── biblioteca ── */
+.cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.cartao-texto { cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.cartao-texto:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.cartao-texto h3 { margin-bottom: 2px; }
+.trecho { font: italic 400 .95rem/1.5 var(--f-texto); color: var(--muted); margin-top: 8px; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.progresso { display: flex; gap: 4px; margin-top: 10px; }
+.progresso i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.progresso i.ok { background: var(--accent); }
+
+/* ── etapas ── */
+.etapas { display: flex; gap: 6px; margin: 14px 0 18px; overflow-x: auto; }
+.etapas button { flex: 1; min-width: 120px; border: 1px solid var(--line); background: var(--paper-2); border-radius: 12px; padding: 9px 12px; cursor: pointer; text-align: left; }
+.etapas button b { display: block; font-family: var(--f-titulo); font-weight: 650; }
+.etapas button span { font-size: .82rem; color: var(--muted); }
+.etapas button[aria-current="true"] { background: var(--paper); border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+
+/* ── a mesa ── */
+.mesa { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 880px) { .mesa { grid-template-columns: 1fr; } }
+.folha { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 26px 26px 30px; box-shadow: 0 1px 0 var(--line); }
+.mesa .folha { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow: auto; }
+@media (max-width: 880px) {
+  .mesa .folha { position: static; max-height: none; }
+  /* tablet em pé: o texto fica preso na metade de cima e as perguntas rolam embaixo */
+  .mesa.investigar .folha { position: sticky; top: 62px; max-height: 48vh; z-index: 5; box-shadow: 0 8px 18px rgba(0,0,0,.12); padding: 16px 18px; }
+}
+.folha h2 { font-size: 1.35rem; } .folha .autor { color: var(--muted); font-style: italic; margin-bottom: 18px; }
+.texto { font: 400 1.18rem/2.15 var(--f-texto); }
+.texto.limpo { line-height: 1.85; font-size: 1.24rem; }
+.estrofe + .estrofe { margin-top: 1.1em; }
+.verso { display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; }
+.verso .num { font: 600 .72rem var(--f-ui); color: var(--muted); text-align: right; padding-right: .9em; cursor: pointer; user-select: none; opacity: .7; }
+.verso .num:hover { color: var(--accent); opacity: 1; }
+.texto.limpo .num { opacity: .35; cursor: default; }
+.paragrafo { margin: 0 0 .9em; text-indent: 1.5em; }
+.w { border-radius: 4px; padding: 0 1px; }
+.investigar .w { cursor: pointer; }
+.investigar .w:hover { background: color-mix(in srgb, var(--sel) 55%, transparent); }
+.w.sel { background: var(--sel); outline: 1px dashed var(--accent); }
+.w.foco { background: color-mix(in srgb, var(--cf) 26%, transparent); }
+.painel { display: flex; flex-direction: column; gap: 14px; }
+.lentes { display: flex; flex-wrap: wrap; gap: 6px; }
+.pergunta { border-left: 4px solid var(--cor); }
+.pergunta .q { font: 500 1.04rem/1.45 var(--f-texto); }
+.pergunta.feita .q::after { content: " ✓"; color: var(--ok); font-family: var(--f-ui); font-weight: 700; }
+.degrau { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--paper-2); border: 1px dashed var(--line-2); font-size: .95rem; }
+.degrau b { color: var(--accent); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
+.contagem { display: grid; grid-template-columns: 2em 1fr 64px; gap: 6px 10px; align-items: center; margin-top: 10px; font-size: .92rem; }
+.contagem .v { font-family: var(--f-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.contagem input { padding: 5px 8px; text-align: center; }
+.compositor { border: 2px solid var(--accent); }
+.marca-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
+.marca-item:hover, .marca-item.ativa { background: var(--paper-2); border-color: var(--line); }
+.marca-item .barra { width: 4px; align-self: stretch; border-radius: 2px; background: var(--cor); }
+.marca-item .pal { font-family: var(--f-texto); font-style: italic; }
+.camadas-vis { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+
+/* ── conferir ── */
+.cmp { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.cmp th, .cmp td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmp th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.cmp td.vs { font-family: var(--f-texto); }
+.bate { color: var(--ok); font-weight: 700; } .difere { color: var(--c-som); font-weight: 700; }
+.escansao { font-family: var(--f-texto); }
+.escansao .el { color: var(--accent); font-weight: 700; }
+.escansao .pos { color: var(--muted); text-decoration: line-through; }
+.trava { text-align: center; padding: 26px; }
+.trava .cadeado { font-size: 2rem; }
+
+/* ── leitura final ── */
+.evid { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.evid input { margin-top: 5px; width: 18px; height: 18px; }
+
+/* ── conceitos ── */
+.conceito { cursor: pointer; border-top: 4px solid var(--cor); }
+.conceito .def { font-size: .95rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.exemplo { font: italic 400 1.02rem/1.6 var(--f-texto); white-space: pre-line; background: var(--paper-2); border-left: 3px solid var(--cor, var(--accent)); padding: 10px 14px; border-radius: 0 10px 10px 0; }
+.fonte { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+
+/* ── caderno ── */
+.subabas { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 14px 0 16px; overflow-x: auto; }
+.subabas button { border: 0; background: none; padding: 9px 14px; cursor: pointer; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+.subabas button[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.provocacao { background: linear-gradient(135deg, var(--accent-soft), var(--paper)); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.provocacao .q { font: italic 500 1.12rem/1.45 var(--f-texto); }
+.pessoa h3 { display: flex; align-items: center; gap: 8px; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font: 650 1rem var(--f-titulo); color: #fff; flex: none; }
+.linha-tempo { position: relative; padding-left: 26px; }
+.linha-tempo::before { content: ""; position: absolute; left: 9px; top: 4px; bottom: 4px; width: 2px; background: var(--line-2); }
+.cena { position: relative; margin-bottom: 14px; }
+.cena::before { content: ""; position: absolute; left: -22px; top: 20px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); }
+.cap { font: 700 .78rem var(--f-ui); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+.mini { display: inline-flex; align-items: center; gap: 4px; font-size: .82rem; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); margin: 2px 3px 0 0; }
+.citacao { font: italic 400 1.05rem/1.6 var(--f-texto); border-left: 3px solid var(--accent); padding-left: 14px; white-space: pre-line; }
+.mapa svg { width: 100%; height: auto; display: block; }
+.mapa text { font-family: var(--f-ui); }
+
+/* ── folha (modal) ── */
+.veu { position: fixed; inset: 0; background: rgba(20, 14, 8, .45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+@media (min-width: 700px) { .veu { align-items: center; } }
+.modal { background: var(--paper); border-radius: 18px; width: min(640px, 100%); max-height: 88vh; overflow: auto; padding: 22px; box-shadow: var(--shadow); }
+.modal .fechar { float: right; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; z-index: 60; font-weight: 600; box-shadow: var(--shadow); }
+</style>
+
+<header class="top"><div class="top-in">
+  <div class="marca">Marginália <small>caderno de leitura atenta</small></div>
+  <nav class="abas" id="abas">
+    <button data-aba="mesa">🔍 Mesa</button>
+    <button data-aba="caderno">📚 Caderno</button>
+    <button data-aba="conceitos">📘 Conceitos</button>
+  </nav>
+  <button class="icone" id="btn-backup" title="Cópia de segurança">⚙️</button>
+</div></header>
+<main id="main"></main>
+<div id="camada-modal"></div>
+
+<script>
+// ═══ ANÁLISE AUTOMÁTICA ═══
+// Usada em dois lugares só: (1) na etapa Conferir, DEPOIS que o leitor tentou;
+// (2) para a dica de último degrau apontar ONDE olhar (o verso), nunca O QUE está lá.
+
+const VOGAIS = 'aeiouáéíóúâêôãõàüy';
+const COM_ACENTO = 'áéíóúâêô';
+const ehVogal = c => VOGAIS.includes(c);
+const semAcento = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+// Núcleos silábicos de uma palavra (sem hífen): [{i, j}] posições no texto minúsculo.
+function nucleos(palavra) {
+  const w = palavra.toLowerCase();
+  const res = [];
+  let k = 0;
+  while (k < w.length) {
+    if (!ehVogal(w[k])) { k++; continue; }
+    let g0 = k;
+    while (k < w.length && ehVogal(w[k])) k++;
+    let chars = [...w.slice(g0, k)];
+    let pos = g0;
+    // qu/gu + vogal: o u é semivogal e não forma sílaba
+    if ((chars[0] === 'u' || chars[0] === 'ü') && g0 > 0 && 'qg'.includes(w[g0 - 1]) && chars.length > 1) {
+      chars.shift(); pos++;
+    }
+    const depois = w.slice(k);
+    const fechaSilaba = depois.startsWith('nh') || (/^[rlmnz]/.test(depois) && !ehVogal(depois[1] || ''));
+    let cur = null;
+    chars.forEach((c, t) => {
+      const p = pos + t;
+      if (!cur) { cur = { i: p, j: p + 1 }; return; }
+      const prev = chars[t - 1];
+      const ultimo = t === chars.length - 1;
+      let junta = false;
+      if ((c === 'i' || c === 'u') && prev !== c && !(ultimo && fechaSilaba)) junta = true;          // ai, ei, oi, ui, au, eu, ou, iu
+      if ((prev === 'ã' || prev === 'õ') && (c === 'o' || c === 'e')) junta = true;                     // ão, õe, ãe
+      if (prev === 'a' && c === 'o') junta = true;                                                       // ao(s)
+      if (junta) cur.j = p + 1;
+      else { res.push(cur); cur = { i: p, j: p + 1 }; }
+    });
+    if (cur) res.push(cur);
+  }
+  // Proparoxítona terminada em vogal + vogal (glória, solitário, láctea): o verso costuma juntar as duas (sinérese)
+  const n = res.length;
+  if (n >= 3) {
+    const acentoAntes = res.slice(0, n - 2).some(r => /[áéíóúâêô]/.test(w.slice(r.i, r.j)));
+    const a = res[n - 2], b = res[n - 1];
+    if (acentoAntes && a.j === b.i && a.j - a.i === 1 && 'iueo'.includes(w[a.i]) && 'aeo'.includes(w[b.i])) {
+      res.splice(n - 2, 2, { i: a.i, j: b.j });
+    }
+  }
+  return res;
+}
+
+// Índice do núcleo tônico
+function tonica(palavra, nuc) {
+  const w = palavra.toLowerCase();
+  const n = nuc.length;
+  if (!n) return -1;
+  for (let x = 0; x < n; x++) if (/[áéíóúâêô]/.test(w.slice(nuc[x].i, nuc[x].j))) return x;
+  for (let x = 0; x < n; x++) if (/[ãõ]/.test(w.slice(nuc[x].i, nuc[x].j))) return x;
+  if (n === 1) return 0;
+  if (/(a|e|o|as|es|os|am|em|ens)$/.test(w)) return n - 2;
+  return n - 1;
+}
+
+// Uma palavra do verso, com hífen tratado (contentar-se, entendê-las): a tônica é a da palavra-base.
+function analisarPalavra(token) {
+  const partes = token.split('-').filter(Boolean);
+  let nuc = [], ton = -1, offset = 0, txt = partes.join('-');
+  partes.forEach((p, idx) => {
+    const nn = nucleos(p);
+    if (idx === 0) ton = tonica(p, nn);
+    nn.forEach(r => nuc.push({ i: r.i + offset, j: r.j + offset }));
+    offset += p.length + 1;
+  });
+  return { txt, nuc, ton, n: nuc.length };
+}
+
+const ATONOS_DITONGO = /(eu|ou|ai|ei|ui|oi|au)$/;
+function terminaEmVogalAtona(p) {
+  if (!p.n) return false;
+  const ult = p.txt[p.txt.length - 1];
+  if (!ehVogal(ult)) return false;
+  if (p.n === 1) return !/[áéíóúâêôãõ]/.test(p.txt) && !ATONOS_DITONGO.test(p.txt);
+  return p.ton !== p.n - 1;
+}
+const comecaEmVogal = p => ehVogal(p.txt[0]) || (p.txt[0] === 'h' && ehVogal(p.txt[1] || ''));
+
+function palavrasDoVerso(verso) {
+  return verso.toLowerCase()
+    .replace(/[^a-záéíóúâêôãõàüçy\s-]/g, ' ')
+    .split(/\s+/).map(t => t.replace(/^-+|-+$/g, '')).filter(t => t && /[a-záéíóúâêôãõàüy]/.test(t))
+    .map(analisarPalavra).filter(p => p.n > 0);
+}
+
+// Escansão: conta até a última tônica, com sinalefa entre vogal átona final e vogal inicial.
+function escandir(verso) {
+  const ps = palavrasDoVerso(verso);
+  if (!ps.length) return null;
+  let total = ps.reduce((s, p) => s + p.n, 0);
+  const elisoes = [];
+  for (let i = 0; i < ps.length - 1; i++) {
+    if (terminaEmVogalAtona(ps[i]) && comecaEmVogal(ps[i + 1])) { total--; elisoes.push(i); }
+  }
+  const ult = ps[ps.length - 1];
+  const posTonicas = ult.n - 1 - ult.ton;
+  total -= posTonicas;
+  return { silabas: total, palavras: ps, elisoes, posTonicas, ultima: ult };
+}
+
+// Chave de rima: da vogal tônica da última palavra até o fim
+function chaveRima(verso) {
+  const ps = palavrasDoVerso(verso);
+  if (!ps.length) return '';
+  const u = ps[ps.length - 1];
+  if (u.ton < 0) return '';
+  return semAcento(u.txt.slice(u.nuc[u.ton].i)).replace(/-/g, '').replace(/ç/g, 's');
+}
+
+// Versos de um texto: [{n (1..), texto, estrofe}]
+function versosDe(corpo) {
+  const out = [];
+  let estrofe = 0, n = 0, vazio = true;
+  corpo.replace(/\r/g, '').split('\n').forEach(l => {
+    if (!l.trim()) { if (!vazio) estrofe++; vazio = true; return; }
+    vazio = false;
+    out.push({ n: ++n, texto: l.trim(), estrofe });
+  });
+  return out;
+}
+
+function esquemaRimas(versos) {
+  const letras = {}, out = [];
+  let prox = 0;
+  const chaves = versos.map(v => chaveRima(v.texto));
+  const conta = {};
+  chaves.forEach(c => { if (c) conta[c] = (conta[c] || 0) + 1; });
+  chaves.forEach(c => {
+    if (!c || conta[c] < 2) { out.push('–'); return; }
+    if (!(c in letras)) letras[c] = String.fromCharCode(65 + (prox++ % 26));
+    out.push(letras[c]);
+  });
+  return { letras: out, chaves };
+}
+
+// Pares de versos que rimam (para a dica apontar onde olhar)
+function paresDeRima(versos) {
+  const { chaves } = esquemaRimas(versos);
+  const pares = [];
+  for (let a = 0; a < chaves.length; a++)
+    for (let b = a + 1; b < chaves.length; b++)
+      if (chaves[a] && chaves[a] === chaves[b]) { pares.push([versos[a].n, versos[b].n]); break; }
+  return pares;
+}
+
+// Enjambement provável: verso sem pontuação no fim, seguido de outro verso da mesma estrofe
+function enjambements(versos) {
+  const r = [];
+  versos.forEach((v, i) => {
+    const prox = versos[i + 1];
+    if (prox && prox.estrofe === v.estrofe && !/[.,;:!?…—–)"”»']\s*$/.test(v.texto)) r.push(v.n);
+  });
+  return r;
+}
+
+// Aliteração provável: mesma consoante inicial em 3+ palavras do verso
+function aliteracoes(versos) {
+  const r = [];
+  versos.forEach(v => {
+    const ini = {};
+    (v.texto.toLowerCase().match(/[a-záéíóúâêôãõçü]{3,}/g) || []).forEach(w => {
+      let c = semAcento(w[0]);
+      if (ehVogal(c)) return;
+      if (c === 'c' && 'ei'.includes(semAcento(w[1]))) c = 's';
+      ini[c] = (ini[c] || 0) + 1;
+    });
+    Object.entries(ini).forEach(([c, q]) => { if (q >= 3) r.push({ verso: v.n, som: c, vezes: q }); });
+  });
+  return r;
+}
+
+const PALAVRAS_VAZIAS = new Set(('a o e é as os um uma uns umas de da do das dos em na no nas nos por pelo pela pelos pelas para pra com sem que se ser sua seu suas seus meu minha meus minhas teu tua me te lhe nos vos eu tu ele ela eles elas isso isto aquilo esse essa este esta mas mais ou já não sim como quando onde quem qual quais tão tanto muito pouco ao aos à às era foi são está estar ter tem tinha há ha lá cá só bem mal também ainda até sobre entre depois antes então porque pois nem vez la las lo los').split(' '));
+
+function repeticoes(corpo) {
+  const cont = {}, forma = {};
+  (corpo.toLowerCase().match(/[a-záéíóúâêôãõàçü]+/g) || []).forEach(w => {
+    if (w.length < 3 || PALAVRAS_VAZIAS.has(w)) return;
+    const k = semAcento(w);
+    cont[k] = (cont[k] || 0) + 1; forma[k] = w;
+  });
+  return Object.entries(cont).filter(([, q]) => q >= 2).sort((a, b) => b[1] - a[1]).map(([k, q]) => ({ palavra: forma[k], vezes: q }));
+}
+
+// Primeira palavra de cada verso repetida (anáfora provável)
+function anaforas(versos) {
+  const cont = {};
+  versos.forEach(v => {
+    const w = (v.texto.toLowerCase().match(/[a-záéíóúâêôãõàçü]+/) || [''])[0];
+    if (w) (cont[w] = cont[w] || []).push(v.n);
+  });
+  return Object.entries(cont).filter(([, vs]) => vs.length >= 3).map(([palavra, vs]) => ({ palavra, versos: vs }));
+}
+
+function voltas(versos) {
+  return versos.filter(v => /\b(mas|porém|contudo|todavia|entretanto|no entanto|senão)\b/i.test(v.texto)).map(v => v.n);
+}
+
+function interlocutores(versos) {
+  return versos.filter(v => /\b(tu|vós|vos|te|ti|contigo|convosco|vês|direis|amai|olha|ouve|vê)\b/i.test(v.texto)).map(v => v.n);
+}
+
+if (typeof module !== 'undefined') module.exports = { nucleos, tonica, escandir, chaveRima, versosDe, esquemaRimas, paresDeRima, enjambements, aliteracoes, repeticoes, anaforas, voltas, interlocutores };
+
+// Textos de exemplo (domínio público). Entram só na primeira abertura, marcados "exemplo".
+const TEXTOS_EXEMPLO = [
+  {
+    id: 'ex-camoes',
+    titulo: 'Amor é fogo que arde sem se ver',
+    autor: 'Luís de Camões',
+    tipo: 'poema',
+    exemplo: true,
+    corpo: `Amor é fogo que arde sem se ver,
+é ferida que dói, e não se sente;
+é um contentamento descontente,
+é dor que desatina sem doer.
+
+É um não querer mais que bem querer;
+é um andar solitário entre a gente;
+é nunca contentar-se de contente;
+é um cuidar que ganha em se perder.
+
+É querer estar preso por vontade;
+é servir a quem vence, o vencedor;
+é ter com quem nos mata, lealdade.
+
+Mas como causar pode seu favor
+nos corações humanos amizade,
+se tão contrário a si é o mesmo Amor?`
+  },
+  {
+    id: 'ex-bilac',
+    titulo: 'Via Láctea, XIII',
+    autor: 'Olavo Bilac',
+    tipo: 'poema',
+    exemplo: true,
+    corpo: `"Ora (direis) ouvir estrelas! Certo
+Perdeste o senso!" E eu vos direi, no entanto,
+Que, para ouvi-las, muita vez desperto
+E abro as janelas, pálido de espanto...
+
+E conversamos toda a noite, enquanto
+A via láctea, como um pálio aberto,
+Cintila. E, ao vir do sol, saudoso e em pranto,
+Inda as procuro pelo céu deserto.
+
+Direis agora: "Tresloucado amigo!
+Que conversas com elas? Que sentido
+Tem o que dizem, quando estão contigo?"
+
+E eu vos direi: "Amai para entendê-las!
+Pois só quem ama pode ter ouvido
+Capaz de ouvir e de entender estrelas."`
+  }
+];
+
+// ═══ CONCEITOS ═══
+// Os exemplos vêm de OUTROS textos (ou são inventados pelo app), nunca dos textos de exemplo da Mesa:
+// a aba explica a ferramenta, mas não resolve o texto que o leitor está investigando.
+// camada: som | figura | sintaxe | campo | tensao | voz | narrativa
+
+const CAMADAS = {
+  som:       { nome: 'Som',              cor: 'var(--c-som)',     emoji: '🔊' },
+  figura:    { nome: 'Figuras',          cor: 'var(--c-figura)',  emoji: '🎭' },
+  sintaxe:   { nome: 'Sintaxe e ritmo',  cor: 'var(--c-sintaxe)', emoji: '🧩' },
+  campo:     { nome: 'Campo semântico',  cor: 'var(--c-campo)',   emoji: '🌿' },
+  tensao:    { nome: 'Tensão',           cor: 'var(--c-tensao)',  emoji: '⚡' },
+  voz:       { nome: 'Voz',              cor: 'var(--c-voz)',     emoji: '🗣️' },
+};
+
+const CONCEITOS = [
+  // ── SOM ──
+  { id: 'silaba-poetica', termo: 'Sílaba poética', camada: 'som',
+    def: 'A sílaba como se ouve no verso, não como se separa na gramática. Conta-se até a última sílaba tônica do verso; o que vem depois dela não entra.',
+    exemplo: 'Mi | nha | ter | ra | tem | pal | mei (ras)\nOn | de | can | ta o | Sa | bi | á', fonte: 'Gonçalves Dias, "Canção do exílio"',
+    como: 'Leia em voz alta batendo o dedo em cada sílaba. Pare na última sílaba forte do verso.',
+    rel: ['sinalefa', 'metro', 'tonica'] },
+  { id: 'tonica', termo: 'Sílaba tônica', camada: 'som',
+    def: 'A sílaba pronunciada com mais força numa palavra. Na contagem poética, a tônica da última palavra marca o fim do verso.',
+    exemplo: 'ca-SA · ca-FÉ · LÂM-pa-da', fonte: 'exemplo do app',
+    como: 'Diga a palavra chamando alguém de longe: a sílaba que você estica é a tônica.',
+    rel: ['silaba-poetica', 'rima'] },
+  { id: 'sinalefa', termo: 'Sinalefa (elisão)', camada: 'som',
+    def: 'Quando uma palavra termina em vogal átona e a seguinte começa por vogal, as duas se juntam numa só sílaba poética.',
+    exemplo: 'On | de | can | ta‿o | Sa | bi | á  →  "ta o" vira uma sílaba', fonte: 'Gonçalves Dias, "Canção do exílio"',
+    como: 'Leia no ritmo natural: se as vogais escorregam uma na outra, contam como uma. Se a primeira é tônica, normalmente não se juntam.',
+    rel: ['silaba-poetica', 'sinerese'] },
+  { id: 'sinerese', termo: 'Sinérese e diérese', camada: 'som',
+    def: 'Sinérese: duas vogais que a gramática separa viram uma sílaba no verso (gló-ria em vez de gló-ri-a). Diérese: o contrário, uma sílaba se abre em duas para acertar o metro.',
+    exemplo: '"saudade": sau-da-de (3) ou sa-u-da-de (4), conforme o verso pede', fonte: 'exemplo do app',
+    como: 'Se a contagem deu uma sílaba a mais ou a menos que os versos vizinhos, procure palavras com vogais juntas.',
+    rel: ['sinalefa', 'metro'] },
+  { id: 'metro', termo: 'Metro (medida do verso)', camada: 'som',
+    def: 'O número de sílabas poéticas do verso. Redondilha menor = 5; redondilha maior = 7 (a medida das cantigas populares); decassílabo = 10; alexandrino = 12.',
+    exemplo: 'Redondilha maior (7): Mi-nha-ter-ra-tem-pal-mei(ras)', fonte: 'Gonçalves Dias, "Canção do exílio"',
+    como: 'Conte três ou quatro versos. Se o número se repete, é a medida do poema; um verso fora dela merece atenção.',
+    rel: ['silaba-poetica', 'decassilabo'] },
+  { id: 'decassilabo', termo: 'Decassílabo heroico e sáfico', camada: 'som',
+    def: 'Verso de 10 sílabas. Heroico: acentos fortes na 6ª e na 10ª. Sáfico: na 4ª, 8ª e 10ª. É o verso do soneto clássico.',
+    exemplo: 'Ex.: "O poeta é um fingidor" tem 7 sílabas — compare com um verso de 10 e sinta a diferença de fôlego.', fonte: 'Fernando Pessoa, "Autopsicografia"',
+    como: 'Depois de contar 10, marque onde caem as sílabas fortes. A 6ª forte → heroico; 4ª e 8ª → sáfico.',
+    rel: ['metro', 'soneto'] },
+  { id: 'rima', termo: 'Rima', camada: 'som',
+    def: 'Igualdade de sons a partir da vogal tônica da última palavra do verso. Consoante: vogais e consoantes iguais (amor/flor). Toante: só as vogais (casa/alma).',
+    exemplo: 'amanhã / irmã · tormento / momento', fonte: 'exemplo do app',
+    como: 'Ache a sílaba tônica da última palavra e leia dali até o fim. Compare com os outros versos.',
+    rel: ['esquema-rimas', 'tonica', 'rima-rica'] },
+  { id: 'rima-rica', termo: 'Rima rica e rima pobre', camada: 'som',
+    def: 'Pobre: entre palavras da mesma classe gramatical (amor/dor, dois substantivos). Rica: entre classes diferentes (estrela/vê-la). A rica costuma surpreender mais.',
+    exemplo: 'pobre: cantando / chorando · rica: estrela / vê-la', fonte: 'exemplo do app',
+    como: 'Pergunte de cada par: é substantivo com substantivo? verbo com verbo? Se não, a rima é rica.',
+    rel: ['rima'] },
+  { id: 'esquema-rimas', termo: 'Esquema de rimas', camada: 'som',
+    def: 'Uma letra para cada som final: versos que rimam recebem a mesma letra. ABAB = rimas alternadas; ABBA = interpoladas (opostas); AABB = emparelhadas.',
+    exemplo: 'noite (A) / mar (B) / açoite (A) / luar (B) → ABAB', fonte: 'exemplo do app',
+    como: 'Escreva a última palavra de cada verso em coluna e dê letras na ordem em que os sons novos aparecem.',
+    rel: ['rima', 'soneto'] },
+  { id: 'aliteracao', termo: 'Aliteração', camada: 'som',
+    def: 'Repetição de um mesmo som consonantal perto, geralmente no início das palavras. Faz o verso "soar" o que diz.',
+    exemplo: 'Vozes veladas, veludosas vozes,\nVolúpias dos violões, vozes veladas', fonte: 'Cruz e Sousa, "Violões que choram"',
+    como: 'Leia só as consoantes do começo das palavras de um verso. Alguma volta três ou mais vezes?',
+    rel: ['assonancia', 'onomatopeia'] },
+  { id: 'assonancia', termo: 'Assonância', camada: 'som',
+    def: 'Repetição de um mesmo som vocálico, sobretudo nas sílabas tônicas.',
+    exemplo: 'Auriverde pendão de minha terra,\nQue a brisa do Brasil beija e balança', fonte: 'Castro Alves, "O navio negreiro" (repare também no b)',
+    como: 'Diga só as vogais fortes do verso. Alguma predomina (muitos "a" abertos, muitos "u" escuros)?',
+    rel: ['aliteracao'] },
+  { id: 'onomatopeia', termo: 'Onomatopeia e harmonia imitativa', camada: 'som',
+    def: 'Quando o som das palavras imita o que elas descrevem (o tique-taque, o vento, o galope).',
+    exemplo: 'O trote: "e o cavalo trota, trota, trota" — o verso galopa.', fonte: 'exemplo do app',
+    como: 'Pergunte: se eu não entendesse a língua, o som me daria ideia do assunto?',
+    rel: ['aliteracao'] },
+
+  // ── FIGURAS ──
+  { id: 'metafora', termo: 'Metáfora', camada: 'figura',
+    def: 'Dizer que uma coisa É outra, sem "como". O sentido nasce do que as duas têm em comum (o "terreno").',
+    exemplo: '"A vida é um rio": o terreno comum é passar e não voltar.', fonte: 'exemplo do app',
+    como: 'Ache os dois termos (o que se fala / com o que se compara). Depois escreva o que os une. Se você não achar nada, talvez a tensão seja proposital.',
+    rel: ['comparacao', 'metonimia', 'catacrese'] },
+  { id: 'comparacao', termo: 'Comparação (símile)', camada: 'figura',
+    def: 'Aproximação explícita entre duas coisas, com "como", "tal qual", "feito", "parece".',
+    exemplo: '"Seus olhos, como dois faróis no nevoeiro"', fonte: 'exemplo do app',
+    como: 'Procure "como" e "qual" no meio da frase — e veja se o que vem depois é de outro mundo.',
+    rel: ['metafora'] },
+  { id: 'metonimia', termo: 'Metonímia', camada: 'figura',
+    def: 'Trocar uma coisa por outra que está ligada a ela por proximidade real: a parte pelo todo, o autor pela obra, o recipiente pelo conteúdo.',
+    exemplo: '"Li Machado a noite toda" (o autor pela obra) · "Bebeu dois copos" (o copo pelo conteúdo)', fonte: 'exemplo do app',
+    como: 'Diferente da metáfora: aqui não há semelhança, há vizinhança. As duas coisas andam juntas no mundo.',
+    rel: ['metafora'] },
+  { id: 'catacrese', termo: 'Catacrese', camada: 'figura',
+    def: 'Metáfora tão usada que virou o nome comum da coisa e ninguém percebe mais: pé da mesa, céu da boca.',
+    exemplo: 'braço da cadeira · dente de alho', fonte: 'exemplo do app',
+    como: 'Útil para perceber quando um poeta "acorda" uma metáfora morta.',
+    rel: ['metafora'] },
+  { id: 'antitese', termo: 'Antítese', camada: 'figura',
+    def: 'Colocar lado a lado ideias opostas que se esclarecem pelo contraste (luz/sombra, vida/morte), sem que uma anule a outra.',
+    exemplo: '"Nasce o sol e não dura mais que um dia, / Depois da luz se segue a noite escura"', fonte: 'Gregório de Matos',
+    como: 'Liste os pares de opostos. Depois pergunte: o texto escolhe um lado ou mantém os dois?',
+    rel: ['paradoxo'] },
+  { id: 'paradoxo', termo: 'Paradoxo (oxímoro)', camada: 'figura',
+    def: 'Afirmar ao mesmo tempo duas coisas que logicamente se excluem, numa mesma ideia. Diferente da antítese: aqui o contraditório é dito da MESMA coisa.',
+    exemplo: 'O poeta é um fingidor.\nFinge tão completamente\nQue chega a fingir que é dor\nA dor que deveras sente.', fonte: 'Fernando Pessoa, "Autopsicografia"',
+    como: 'Pergunte: isso pode ser verdade literalmente? Se não pode, mas faz sentido, o que é preciso entender para que faça?',
+    rel: ['antitese', 'ironia'] },
+  { id: 'personificacao', termo: 'Personificação (prosopopeia)', camada: 'figura',
+    def: 'Dar ações, falas ou sentimentos humanos a seres não humanos ou a ideias.',
+    exemplo: '"O vento chorava na janela"', fonte: 'exemplo do app',
+    como: 'Veja os verbos: quem faz a ação? Ele poderia fazer isso de verdade?',
+    rel: ['apostrofe', 'metafora'] },
+  { id: 'sinestesia', termo: 'Sinestesia', camada: 'figura',
+    def: 'Misturar sentidos diferentes numa mesma expressão: um som com cor, um cheiro com textura.',
+    exemplo: '"um grito vermelho" · "voz macia" · "silêncio amargo"', fonte: 'exemplo do app',
+    como: 'Marque cada palavra ligada a um sentido (visão, audição, tato, olfato, paladar). Dois sentidos estão colados?',
+    rel: ['metafora'] },
+  { id: 'hiperbole', termo: 'Hipérbole', camada: 'figura',
+    def: 'Exagero intencional para dar intensidade.',
+    exemplo: '"Chorou rios" · "Já te disse mil vezes"', fonte: 'exemplo do app',
+    como: 'O que seria dito "na medida certa"? A distância entre os dois é o efeito.',
+    rel: ['ironia'] },
+  { id: 'ironia', termo: 'Ironia', camada: 'figura',
+    def: 'Dizer uma coisa dando a entender o contrário (ou outra coisa). Depende do contexto e do tom.',
+    exemplo: 'Num dia de chuva e trânsito: "Que dia maravilhoso para sair de casa."', fonte: 'exemplo do app',
+    como: 'Pergunte: o narrador/eu lírico acredita no que diz? Há algo no contexto que contradiz a frase?',
+    rel: ['paradoxo', 'narrador-nao-confiavel'] },
+  { id: 'apostrofe', termo: 'Apóstrofe (invocação)', camada: 'figura',
+    def: 'Interromper o discurso para chamar diretamente alguém ou algo, presente ou ausente.',
+    exemplo: '"Ó mar salgado, quanto do teu sal / São lágrimas de Portugal!"', fonte: 'Fernando Pessoa, "Mar português"',
+    como: 'Procure vocativos (Ó…, nomes chamados) e verbos no imperativo.',
+    rel: ['interlocutor', 'personificacao'] },
+  { id: 'gradacao', termo: 'Gradação', camada: 'figura',
+    def: 'Sequência de termos em intensidade crescente ou decrescente.',
+    exemplo: '"Andou, correu, voou para casa"', fonte: 'exemplo do app',
+    como: 'Se há uma lista, pergunte se a ordem importa: o último é mais forte que o primeiro?',
+    rel: ['anafora'] },
+
+  // ── SINTAXE E RITMO ──
+  { id: 'enjambement', termo: 'Enjambement (cavalgamento)', camada: 'sintaxe',
+    def: 'Quando a frase não cabe no verso e "cavalga" para o seguinte. Cria suspensão, surpresa ou destaque na palavra que fica no fim ou no começo.',
+    exemplo: '"Eu vi o mar, e o mar\nnão me viu."', fonte: 'exemplo do app',
+    como: 'Leia o fim de cada verso: a frase está completa ali? Se você precisa do verso de baixo para entender, há cavalgamento.',
+    rel: ['cesura', 'pausa'] },
+  { id: 'cesura', termo: 'Cesura', camada: 'sintaxe',
+    def: 'Pausa no meio do verso, que o divide em duas partes (hemistíquios). Nos decassílabos heroicos costuma cair depois da 6ª sílaba.',
+    exemplo: '"Ó Formas alvas, brancas, // Formas claras" — a voz respira na vírgula, dentro do verso.', fonte: 'Cruz e Sousa, "Antífona"',
+    como: 'Onde a voz respira dentro do verso? Pontuação ajuda, mas o ritmo também marca.',
+    rel: ['enjambement', 'decassilabo'] },
+  { id: 'hiperbato', termo: 'Hipérbato (inversão)', camada: 'sintaxe',
+    def: 'Alterar a ordem direta da frase (sujeito–verbo–complemento). Muito comum na poesia clássica; desloca o destaque.',
+    exemplo: '"Ouviram do Ipiranga as margens plácidas / De um povo heroico o brado retumbante" = As margens plácidas do Ipiranga ouviram o brado retumbante de um povo heroico.', fonte: 'Hino Nacional (Osório Duque Estrada)',
+    como: 'Reescreva a frase na ordem direta. O que o poeta colocou primeiro? Por que isso ganharia destaque?',
+    rel: ['enjambement'] },
+  { id: 'anafora', termo: 'Anáfora', camada: 'sintaxe',
+    def: 'Repetir a mesma palavra ou expressão no começo de versos ou frases seguidas. Cria insistência, ladainha, acúmulo.',
+    exemplo: '"Tenho medo do escuro, / tenho medo do silêncio, / tenho medo de mim."', fonte: 'exemplo do app',
+    como: 'Olhe só o começo de cada verso, de cima a baixo. Quando a repetição para, algo mudou?',
+    rel: ['gradacao', 'polissindeto'] },
+  { id: 'polissindeto', termo: 'Polissíndeto e assíndeto', camada: 'sintaxe',
+    def: 'Polissíndeto: repetir a conjunção ("e… e… e…") — dá acúmulo e lentidão. Assíndeto: tirar as conjunções ("vim, vi, venci") — dá rapidez.',
+    exemplo: '"E chora, e grita, e pede, e não descansa" × "Chorou, gritou, pediu, não descansou"', fonte: 'exemplo do app',
+    como: 'Conte os "e". Depois leia o trecho sem eles: o ritmo mudou?',
+    rel: ['anafora'] },
+  { id: 'elipse', termo: 'Elipse', camada: 'sintaxe',
+    def: 'Omissão de uma palavra que o leitor recupera pelo contexto.',
+    exemplo: '"Na sala, só silêncio." (falta "havia")', fonte: 'exemplo do app',
+    como: 'Tente completar a frase. O que foi apagado — e por que o texto preferiu calar?',
+    rel: [] },
+  { id: 'pausa', termo: 'Pontuação e pausa', camada: 'sintaxe',
+    def: 'Vírgulas, pontos, travessões e reticências controlam a respiração da leitura. Uma pausa forte no meio do verso ou no meio de uma frase longa sempre pesa.',
+    exemplo: '"Eu… não sei." × "Eu não sei."', fonte: 'exemplo do app',
+    como: 'Leia em voz alta respeitando cada sinal. Onde você foi obrigado a parar?',
+    rel: ['cesura', 'enjambement'] },
+
+  // ── CAMPO SEMÂNTICO ──
+  { id: 'campo-semantico', termo: 'Campo semântico', camada: 'campo',
+    def: 'Conjunto de palavras que pertencem a um mesmo "mundo" de sentido (o mar, a guerra, o corpo, a religião). Mostra de onde o texto tira suas imagens.',
+    exemplo: 'Num poema de amor: "cerco", "render-se", "ferida", "vencer" → campo da guerra.', fonte: 'exemplo do app',
+    como: 'Liste os substantivos e verbos fortes. Agrupe. Dê nome a cada grupo. Quais grupos dominam?',
+    rel: ['isotopia', 'motivo'] },
+  { id: 'isotopia', termo: 'Isotopia', camada: 'campo',
+    def: 'A recorrência de um mesmo traço de sentido ao longo do texto, que garante sua coerência de leitura. Quando duas isotopias se cruzam, nasce a ambiguidade.',
+    exemplo: 'Um texto que pode ser lido ao mesmo tempo como "viagem de barco" e "fim da vida".', fonte: 'exemplo do app',
+    como: 'Se você achou dois campos fortes, pergunte se o texto pode ser lido inteiro por cada um deles.',
+    rel: ['campo-semantico', 'ambiguidade'] },
+  { id: 'motivo', termo: 'Motivo e leitmotiv', camada: 'campo',
+    def: 'Imagem, objeto ou frase que volta ao longo de uma obra e vai acumulando sentido a cada retorno.',
+    exemplo: 'Num romance, uma janela que aparece em todos os momentos de decisão.', fonte: 'exemplo do app',
+    como: 'Anote toda vez que um objeto volta. Compare as cenas: o que ele significa na primeira e na última?',
+    rel: ['campo-semantico'] },
+
+  // ── TENSÃO ──
+  { id: 'ambiguidade', termo: 'Ambiguidade', camada: 'tensao',
+    def: 'Quando um trecho admite mais de uma leitura e o texto não escolhe. Na literatura costuma ser riqueza, não defeito.',
+    exemplo: 'Machado de Assis deixa o leitor de "Dom Casmurro" sem prova de que Capitu traiu Bentinho.', fonte: 'Machado de Assis, "Dom Casmurro"',
+    como: 'Escreva as duas leituras. Que palavras sustentam cada uma? Precisa escolher?',
+    rel: ['isotopia', 'narrador-nao-confiavel'] },
+  { id: 'volta', termo: 'Volta (virada)', camada: 'tensao',
+    def: 'O ponto em que o texto muda de direção: de tom, de argumento, de tempo. No soneto, costuma cair entre os quartetos e os tercetos ou no último verso (a "chave de ouro").',
+    exemplo: 'Um soneto que descreve a felicidade em 12 versos e, no 13º, começa com "Mas…".', fonte: 'exemplo do app',
+    como: 'Procure "mas", "porém", "no entanto", uma pergunta, uma mudança de tempo verbal. O que estava antes e o que vem depois?',
+    rel: ['soneto', 'chave-de-ouro'] },
+  { id: 'soneto', termo: 'Soneto', camada: 'tensao',
+    def: 'Poema de 14 versos: dois quartetos e dois tercetos (forma italiana), geralmente decassílabos. Os quartetos costumam apresentar; os tercetos, virar e concluir.',
+    exemplo: 'Esquemas comuns: ABBA ABBA CDC DCD · ABAB ABAB CDE CDE', fonte: 'exemplo do app',
+    como: 'Conte os versos e estrofes. Depois procure onde está a volta e o que o último verso faz com o resto.',
+    rel: ['volta', 'chave-de-ouro', 'esquema-rimas', 'decassilabo'] },
+  { id: 'chave-de-ouro', termo: 'Chave de ouro', camada: 'tensao',
+    def: 'O último verso do soneto quando ele resume, inverte ou ilumina tudo o que veio antes.',
+    exemplo: 'Releia o poema começando pelo último verso e veja se o resto muda.', fonte: 'exemplo do app',
+    como: 'Pergunte: o fim confirma, contradiz ou responde ao começo?',
+    rel: ['soneto', 'volta'] },
+
+  // ── VOZ ──
+  { id: 'eu-lirico', termo: 'Eu lírico', camada: 'voz',
+    def: 'A voz que fala no poema. Não é o autor: é uma construção, como um personagem.',
+    exemplo: 'Pessoa escreve "O poeta é um fingidor" — quem diz isso é a voz do poema, não necessariamente o homem Fernando.', fonte: 'Fernando Pessoa, "Autopsicografia"',
+    como: 'Imagine a cena: quem está falando, onde, para quem, em que estado? Use só o que o texto dá.',
+    rel: ['interlocutor', 'narrador'] },
+  { id: 'interlocutor', termo: 'Interlocutor', camada: 'voz',
+    def: 'Aquele a quem o texto se dirige: um "tu", um "vós", o leitor, um amor, Deus, a pátria.',
+    exemplo: '"Vês?! Ninguém assistiu ao formidável / Enterro de tua última quimera."', fonte: 'Augusto dos Anjos, "Versos íntimos"',
+    como: 'Procure pronomes e verbos de 2ª pessoa (tu, te, vós, vos, direis…) e vocativos. Ele responde?',
+    rel: ['eu-lirico', 'apostrofe'] },
+  { id: 'narrador', termo: 'Narrador e foco narrativo', camada: 'voz',
+    def: 'Quem conta a história. Em 1ª pessoa (personagem ou testemunha) ou em 3ª (observador ou onisciente, que sabe o que todos pensam).',
+    exemplo: '"Memórias póstumas de Brás Cubas" é narrado em 1ª pessoa por um defunto.', fonte: 'Machado de Assis',
+    como: 'Ele está dentro da história? Sabe o que os outros pensam? Sabe o futuro?',
+    rel: ['narrador-nao-confiavel', 'discurso-indireto-livre'] },
+  { id: 'narrador-nao-confiavel', termo: 'Narrador não confiável', camada: 'voz',
+    def: 'Narrador cuja versão o leitor tem motivos para pôr em dúvida: interessado, enganado, mentiroso ou limitado.',
+    exemplo: 'Bento Santiago conta a própria história anos depois, com ciúme e mágoa — e é o único que conta.', fonte: 'Machado de Assis, "Dom Casmurro"',
+    como: 'O que ele ganha contando assim? Há algo que outros personagens dizem e que contradiz o narrador?',
+    rel: ['narrador', 'ironia', 'ambiguidade'] },
+  { id: 'discurso-indireto-livre', termo: 'Discurso indireto livre', camada: 'voz',
+    def: 'Quando o pensamento do personagem entra na voz do narrador sem aviso ("ele pensou que…"), e as duas vozes se misturam.',
+    exemplo: '"Ela olhou o relógio. Atrasada outra vez, que vergonha. Desceu correndo."', fonte: 'exemplo do app',
+    como: 'Num trecho em 3ª pessoa, procure exclamações, gírias ou julgamentos. São do narrador ou do personagem?',
+    rel: ['narrador'] },
+];
+
+// Escolhas rápidas de rótulo ao marcar, por camada
+const ROTULOS = {
+  som: ['rima', 'aliteração', 'assonância', 'sílaba tônica', 'som que imita'],
+  figura: ['metáfora', 'comparação', 'metonímia', 'antítese', 'paradoxo', 'personificação', 'sinestesia', 'hipérbole', 'ironia', 'apóstrofe', 'gradação'],
+  sintaxe: ['enjambement', 'inversão', 'anáfora', 'pausa forte', 'repetição de "e"', 'elipse'],
+  campo: ['palavra que volta', 'grupo de sentido'],
+  tensao: ['estranhei', 'virada', 'ambíguo', 'contradição', 'pergunta minha'],
+  voz: ['quem fala', 'a quem fala', 'mudança de voz', 'julgamento'],
+};
+
+// ═══ PERGUNTAS DE INVESTIGAÇÃO ═══
+// Cada pergunta tem dicas em degraus. Os degraus vão do geral ao "onde olhar" — nunca dizem "o que é".
+// dicas: string fixa, ou {auto: 'chave'} — calculada pelo texto (aponta versos, não respostas).
+// para: 'poema' | 'prosa' | 'ambos'  ·  acao: 'contar' (sílabas por verso) | 'esquema' (letras de rima)
+
+const PERGUNTAS = {
+  som: [
+    { id: 'som-ouvir', para: 'ambos', texto: 'Leia em voz alta, devagar. Que sons voltam? Marque as palavras em que um som se repete.',
+      dicas: ['Feche os olhos e preste atenção só nas consoantes do começo das palavras.', 'Agora diga só as vogais fortes de um verso (ou de uma frase). Alguma domina?', { auto: 'aliteracao' }],
+      conceitos: ['aliteracao', 'assonancia'] },
+    { id: 'som-rima', para: 'poema', acao: 'esquema', texto: 'Como terminam os versos? Escreva o esquema de rimas: uma letra para cada som final (A, B, C…), na ordem em que aparecem.',
+      dicas: ['Escreva num papel só a última palavra de cada verso, em coluna, e leia de cima para baixo.', 'A rima começa na vogal tônica da última palavra: compare "amor" com "flor", não "amor" com "amar".', { auto: 'rima' }],
+      conceitos: ['rima', 'esquema-rimas'] },
+    { id: 'som-contar', para: 'poema', acao: 'contar', texto: 'Conte as sílabas poéticas de alguns versos (não precisa de todos). Os versos têm a mesma medida?',
+      dicas: ['Conte só até a última sílaba tônica do verso; o que vem depois dela não entra.', 'Quando uma palavra termina em vogal fraca e a seguinte começa por vogal, as duas costumam virar uma sílaba só.', 'Se um verso deu uma sílaba diferente dos vizinhos, procure palavras com vogais juntas (glória, saudade): o poeta pode ter juntado ou separado.'],
+      conceitos: ['silaba-poetica', 'sinalefa', 'metro'] },
+    { id: 'som-efeito', para: 'ambos', texto: 'O som combina com o que está sendo dito? Escreva um lugar em que o som parece "fazer" o sentido — ou brigar com ele.',
+      dicas: ['Pense em sons duros (p, t, k, r) e macios (l, m, v, s).', 'Compare o primeiro e o último verso: soam do mesmo jeito?'],
+      conceitos: ['onomatopeia', 'aliteracao'] },
+  ],
+  figura: [
+    { id: 'fig-imagem', para: 'ambos', texto: 'Que imagem chamou a sua atenção primeiro? Marque e descreva o que ela faz você ver.',
+      dicas: ['Procure substantivos concretos: coisas que dá para ver, tocar, ouvir.', 'Agora procure a imagem que menos combina com as outras.'],
+      conceitos: ['metafora', 'sinestesia'] },
+    { id: 'fig-outra', para: 'ambos', texto: 'Há alguma coisa dita como se fosse outra? Escreva os dois termos e o que eles têm em comum.',
+      dicas: ['Procure construções do tipo "X é Y" ou "X, como Y".', 'Se achou, pergunte: o que se ganha dizendo assim, e não literalmente?'],
+      conceitos: ['metafora', 'comparacao', 'metonimia'] },
+    { id: 'fig-choque', para: 'ambos', texto: 'Há ideias que se chocam — opostos lado a lado, ou algo que não pode ser literalmente verdade? Marque os pares.',
+      dicas: ['Procure palavras de sentido contrário no mesmo verso ou na mesma frase.', 'Se uma frase é impossível ao pé da letra, pergunte o que ela precisa significar para ser verdadeira.'],
+      conceitos: ['antitese', 'paradoxo'] },
+    { id: 'fig-vida', para: 'ambos', texto: 'Algo que não é humano age, sente ou fala? Alguém é chamado diretamente?',
+      dicas: ['Olhe os verbos e quem faz cada ação.', 'Procure "Ó…", nomes chamados e verbos de ordem.'],
+      conceitos: ['personificacao', 'apostrofe'] },
+  ],
+  sintaxe: [
+    { id: 'sin-frase-verso', para: 'poema', texto: 'Onde as frases terminam? Compare com o lugar onde os versos terminam. Marque os versos em que a frase "cavalga" para o seguinte.',
+      dicas: ['Leia o texto parando só nos pontos finais, sem ligar para o fim dos versos.', 'Agora leia parando no fim de cada verso. Em que lugar essa parada soa estranha?', { auto: 'enjambement' }],
+      conceitos: ['enjambement', 'pausa'] },
+    { id: 'sin-ordem', para: 'ambos', texto: 'Alguma frase está fora da ordem comum (sujeito–verbo–complemento)? Reescreva-a na ordem direta e compare.',
+      dicas: ['Ache o verbo principal e pergunte "quem?" e "o quê?".', 'Que palavra o autor colocou antes do esperado? Ela ficou em destaque?'],
+      conceitos: ['hiperbato'] },
+    { id: 'sin-repete', para: 'ambos', texto: 'Alguma estrutura se repete no começo dos versos ou das frases? O que essa repetição produz?',
+      dicas: ['Leia só a primeira palavra de cada verso (ou de cada frase), de cima a baixo.', { auto: 'anafora' }, 'Onde a repetição para? Essa parada coincide com outra mudança?'],
+      conceitos: ['anafora', 'polissindeto'] },
+    { id: 'sin-pausa', para: 'ambos', texto: 'Onde a pontuação muda o ritmo — pausas fortes, exclamações, reticências, perguntas?',
+      dicas: ['Leia em voz alta respeitando cada sinal.', 'Há um trecho rápido (sem pausas) e outro lento (muitas pausas)?'],
+      conceitos: ['pausa', 'cesura'] },
+  ],
+  campo: [
+    { id: 'cam-volta', para: 'ambos', texto: 'Que palavras voltam? Marque todas as vezes que aparecem.',
+      dicas: ['Leia procurando só substantivos e verbos.', { auto: 'repeticao' }],
+      conceitos: ['motivo'] },
+    { id: 'cam-mundos', para: 'ambos', texto: 'Agrupe palavras que pertencem ao mesmo "mundo" (corpo, céu, guerra, casa, religião…). Dê um nome a cada grupo.',
+      dicas: ['Faça uma lista de 10 palavras fortes do texto e depois junte-as em montes.', 'Algum grupo é estranho ao assunto principal? Ele está ali por quê?'],
+      conceitos: ['campo-semantico', 'isotopia'] },
+    { id: 'cam-muda', para: 'ambos', texto: 'Algum grupo de palavras some ou aparece no meio do texto? Onde?',
+      dicas: ['Compare as palavras da primeira parte com as da última.'],
+      conceitos: ['isotopia'] },
+  ],
+  tensao: [
+    { id: 'ten-estranho', para: 'ambos', texto: 'O que você estranhou? Marque o trecho que não fez sentido de primeira e escreva a sua dúvida.',
+      dicas: ['Não precisa resolver agora: a pergunta já é um achado.', 'Releia o trecho anterior e o seguinte. A estranheza diminui ou aumenta?'],
+      conceitos: ['ambiguidade'] },
+    { id: 'ten-virada', para: 'ambos', texto: 'Onde o texto vira — muda de tom, de assunto, de tempo ou de argumento?',
+      dicas: ['Se for um soneto, olhe a passagem dos quartetos para os tercetos e o último verso.', { auto: 'volta' }, 'Compare o que vem antes e depois da virada: é continuação, contradição ou resposta?'],
+      conceitos: ['volta', 'soneto', 'chave-de-ouro'] },
+    { id: 'ten-dizfaz', para: 'ambos', texto: 'O que o texto diz e o que ele faz são a mesma coisa? (Ex.: diz que não sente nada, mas o ritmo está agitado.)',
+      dicas: ['Junte o que você achou nas outras lentes: o som, as figuras e a sintaxe confirmam ou contradizem o assunto?'],
+      conceitos: ['ironia', 'paradoxo'] },
+  ],
+  voz: [
+    { id: 'voz-quem', para: 'poema', texto: 'Quem fala no poema? Como você imagina essa voz (situação, idade, tom)? Use só o que o texto dá.',
+      dicas: ['Procure pronomes de 1ª pessoa (eu, me, meu, nós).', 'Se não houver "eu", a voz está escondida — ela é neutra mesmo?'],
+      conceitos: ['eu-lirico'] },
+    { id: 'voz-aquem', para: 'ambos', texto: 'Com quem a voz fala? Há um "tu", um "vós", alguém chamado? Essa pessoa responde?',
+      dicas: ['Procure verbos e pronomes de 2ª pessoa e vocativos.', { auto: 'interlocutor' }],
+      conceitos: ['interlocutor', 'apostrofe'] },
+    { id: 'voz-narrador', para: 'prosa', texto: 'O narrador está dentro ou fora da história? O que ele sabe que os personagens não sabem?',
+      dicas: ['Veja a pessoa dos verbos (eu / ele).', 'Ele conta o que alguém pensa? Antecipa o futuro?'],
+      conceitos: ['narrador'] },
+    { id: 'voz-confia', para: 'prosa', texto: 'Dá para confiar nesse narrador? De quem são os julgamentos e as exclamações do trecho?',
+      dicas: ['Procure adjetivos de valor (bom, ridículo, infeliz…). Quem pensa assim?', 'Alguma fala de outro personagem contradiz o narrador?'],
+      conceitos: ['narrador-nao-confiavel', 'discurso-indireto-livre'] },
+  ],
+};
+
+// Perguntas de descoberta do Caderno do livro (uma é sorteada por vez)
+const PERGUNTAS_LIVRO = [
+  'Que personagem mudou desde a última vez que você anotou sobre ele? Em quê?',
+  'Que objeto, cor ou lugar já apareceu mais de uma vez?',
+  'O que o narrador escolheu NÃO contar neste capítulo?',
+  'Que cena deste capítulo lembra uma anterior? Por quê?',
+  'Quem quer o quê — e o que está impedindo?',
+  'Se este capítulo tivesse um título seu, qual seria?',
+  'Que frase deste trecho você levaria para fora do livro?',
+  'Alguém foi descrito por outro personagem? Essa descrição é confiável?',
+  'Qual personagem você entende menos? O que falta saber sobre ele?',
+  'O tempo da história correu rápido ou devagar neste trecho? Por quê?',
+  'Que pergunta o livro está fazendo até agora?',
+  'Se você pudesse fazer uma pergunta a um personagem, a quem e o quê?',
+];
+
+// ═══ MARGINÁLIA — app ═══
+// Estado em localStorage ('marginalia-v1'), com cópia de segurança em arquivo JSON (⚙️).
+// Princípio: o app pergunta, dá dica em degraus e só confere DEPOIS que o leitor tentou.
+
+const CHAVE = 'marginalia-v1';
+const ETAPAS = [
+  { id: 'ler', nome: '1 · Ler', sub: 'sem marcas' },
+  { id: 'investigar', nome: '2 · Investigar', sub: 'perguntar e marcar' },
+  { id: 'conferir', nome: '3 · Conferir', sub: 'depois de tentar' },
+  { id: 'leitura', nome: '4 · Sua leitura', sub: 'o que você vê agora' },
+];
+const ORDEM_CAMADAS = ['som', 'figura', 'sintaxe', 'campo', 'tensao', 'voz'];
+
+// ── utilidades ──
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const cor = c => CAMADAS[c]?.cor || 'var(--muted)';
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+
+// ── estado ──
+function novoEstado() {
+  return {
+    versao: 1,
+    textos: TEXTOS_EXEMPLO.map(t => ({ ...t, criado: Date.now(), etapa: 'ler', impressao: '', marcas: [], respostas: {}, dicas: {}, contagem: {}, esquema: '', leitura: '', mudou: '', duvida: '', evidencias: [] })),
+    livros: [],
+  };
+}
+function carregar() {
+  try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && s.versao) return s; } catch (e) {}
+  return novoEstado();
+}
+let S = carregar();
+let salvarTimer = null;
+function salvar() { clearTimeout(salvarTimer); salvarTimer = setTimeout(() => localStorage.setItem(CHAVE, JSON.stringify(S)), 250); }
+window.addEventListener('beforeunload', () => localStorage.setItem(CHAVE, JSON.stringify(S)));
+
+const UI = {
+  aba: 'mesa', textoId: null, lente: 'som', sel: new Set(), foco: null, camadasOff: new Set(),
+  livroId: null, secao: 'personagens', provocacao: 0,
+  busca: '', filtroCamada: '',
+};
+
+const textoAtual = () => S.textos.find(t => t.id === UI.textoId);
+const livroAtual = () => S.livros.find(l => l.id === UI.livroId);
+
+// ═══ RENDER GERAL ═══
+function render() {
+  document.querySelectorAll('#abas button').forEach(b => b.setAttribute('aria-current', b.dataset.aba === UI.aba));
+  const m = $('#main');
+  if (UI.aba === 'mesa') m.innerHTML = UI.textoId && textoAtual() ? telaTexto() : telaBiblioteca();
+  else if (UI.aba === 'caderno') m.innerHTML = UI.livroId && livroAtual() ? telaLivro() : telaLivros();
+  else m.innerHTML = telaConceitos();
+  if (UI.aba === 'mesa' && UI.textoId) posRenderTexto();
+}
+
+$('#abas').addEventListener('click', e => {
+  const b = e.target.closest('button[data-aba]'); if (!b) return;
+  UI.aba = b.dataset.aba; render(); window.scrollTo(0, 0);
+});
+
+// ═══ MESA — BIBLIOTECA ═══
+function progressoTexto(t) {
+  return [!!t.impressao || t.etapa !== 'ler', t.marcas.length > 0, Object.keys(t.respostas).some(k => t.respostas[k]?.trim()), !!t.leitura?.trim()];
+}
+function telaBiblioteca() {
+  const cards = S.textos.map(t => `
+    <article class="card cartao-texto" data-abrir-texto="${t.id}">
+      <div class="linha entre"><span class="etiqueta">${t.tipo === 'prosa' ? 'prosa' : 'poema'}</span>${t.exemplo ? '<span class="muted small">exemplo</span>' : ''}</div>
+      <h3 style="margin-top:8px">${esc(t.titulo)}</h3>
+      <div class="muted small">${esc(t.autor || 'autor não informado')} · ${t.marcas.length} marca${t.marcas.length === 1 ? '' : 's'}</div>
+      <div class="trecho">${esc(t.corpo.slice(0, 220))}</div>
+      <div class="progresso" title="Ler · Marcar · Responder · Sua leitura">${progressoTexto(t).map(ok => `<i class="${ok ? 'ok' : ''}"></i>`).join('')}</div>
+    </article>`).join('');
+  return `
+    <div class="cab">
+      <div><h2>Mesa de leitura</h2><p class="muted">Um texto por vez. Você lê, investiga, e só depois confere.</p></div>
+      <button class="btn pri" data-acao="novo-texto">＋ Novo texto</button>
+    </div>
+    ${S.textos.length ? `<div class="grade">${cards}</div>` : '<div class="vazio">Nenhum texto ainda. Cole um poema ou um trecho de prosa para começar.</div>'}`;
+}
+
+function formTexto(t) {
+  return `
+    <button class="btn fino fechar" data-acao="fechar-modal">✕</button>
+    <h2>${t ? 'Editar texto' : 'Novo texto'}</h2>
+    <form id="form-texto" class="pilha" style="margin-top:14px">
+      <label class="campo"><span>Título</span><input type="text" name="titulo" required value="${esc(t?.titulo)}"></label>
+      <label class="campo"><span>Autor</span><input type="text" name="autor" value="${esc(t?.autor)}"></label>
+      <label class="campo"><span>Tipo</span>
+        <select name="tipo"><option value="poema" ${t?.tipo !== 'prosa' ? 'selected' : ''}>Poema (cada linha é um verso)</option><option value="prosa" ${t?.tipo === 'prosa' ? 'selected' : ''}>Prosa (parágrafos)</option></select></label>
+      <label class="campo"><span>Texto</span><textarea name="corpo" rows="12" required placeholder="Cole aqui. Deixe uma linha em branco entre as estrofes ou parágrafos.">${esc(t?.corpo)}</textarea></label>
+      ${t && t.marcas.length ? '<div class="aviso">Se você mudar o texto, as marcas já feitas podem ficar desalinhadas.</div>' : ''}
+      <div class="linha entre">
+        ${t ? '<button type="button" class="btn perigo" data-acao="apagar-texto">Apagar texto</button>' : '<span></span>'}
+        <button class="btn pri">Salvar</button>
+      </div>
+    </form>`;
+}
+
+// ═══ MESA — TEXTO ═══
+// Tokeniza: palavras recebem índice global; o resto (pontuação, espaços) fica como está.
+function tokenizar(corpo, tipo) {
+  const blocos = []; let w = 0;
+  const linhas = corpo.replace(/\r/g, '').split('\n');
+  let bloco = [], nVerso = 0;
+  const fechar = () => { if (bloco.length) blocos.push(bloco); bloco = []; };
+  linhas.forEach(l => {
+    if (!l.trim()) { fechar(); return; }
+    const partes = [];
+    const re = /\p{L}[\p{L}\p{M}'’-]*|[^\p{L}]+/gu; let m;
+    while ((m = re.exec(l.trim()))) {
+      if (/^\p{L}/u.test(m[0])) partes.push({ w: w++, t: m[0] }); else partes.push({ t: m[0] });
+    }
+    bloco.push({ n: ++nVerso, partes });
+  });
+  fechar();
+  return { blocos, total: w };
+}
+function palavrasDe(t) {
+  const out = [];
+  tokenizar(t.corpo).blocos.forEach(b => b.forEach(l => l.partes.forEach(p => { if (p.w !== undefined) out[p.w] = p.t; })));
+  return out;
+}
+function versoDaPalavra(t) {
+  const m = [];
+  tokenizar(t.corpo).blocos.forEach(b => b.forEach(l => l.partes.forEach(p => { if (p.w !== undefined) m[p.w] = l.n; })));
+  return m;
+}
+
+function htmlTexto(t, modo) {
+  const { blocos } = tokenizar(t.corpo);
+  const porPalavra = {};
+  if (modo !== 'limpo') t.marcas.forEach(mk => {
+    if (UI.camadasOff.has(mk.camada)) return;
+    mk.palavras.forEach(i => (porPalavra[i] = porPalavra[i] || []).push(mk));
+  });
+  const focoMk = t.marcas.find(m => m.id === UI.foco);
+  const focoSet = new Set(focoMk ? focoMk.palavras : []);
+  const palavra = p => {
+    if (p.w === undefined) return esc(p.t);
+    const mks = porPalavra[p.w] || [];
+    const camadas = [...new Set(mks.map(m => m.camada))].sort((a, b) => ORDEM_CAMADAS.indexOf(a) - ORDEM_CAMADAS.indexOf(b));
+    const sombra = camadas.map((c, k) => `0 ${3 + k * 3}px 0 0 ${cor(c)}`).join(',');
+    const cls = ['w', UI.sel.has(p.w) ? 'sel' : '', focoSet.has(p.w) ? 'foco' : ''].join(' ');
+    const st = [sombra ? `box-shadow:${sombra}` : '', focoSet.has(p.w) ? `--cf:${cor(focoMk.camada)}` : ''].filter(Boolean).join(';');
+    return `<span class="${cls}" data-w="${p.w}" ${st ? `style="${st}"` : ''}>${esc(p.t)}</span>`;
+  };
+  if (t.tipo === 'prosa') {
+    return `<div class="texto ${modo === 'limpo' ? 'limpo' : ''}">${blocos.map(b => `<p class="paragrafo">${b.map(l => l.partes.map(palavra).join('')).join(' ')}</p>`).join('')}</div>`;
+  }
+  return `<div class="texto ${modo === 'limpo' ? 'limpo' : ''}">${blocos.map(b => `<div class="estrofe">${b.map(l =>
+    `<div class="verso"><span class="num" data-verso="${l.n}">${l.n}</span><span>${l.partes.map(palavra).join('')}</span></div>`).join('')}</div>`).join('')}</div>`;
+}
+
+function telaTexto() {
+  const t = textoAtual();
+  const etapas = ETAPAS.map(e => `<button data-etapa="${e.id}" aria-current="${t.etapa === e.id}"><b>${e.nome}</b><span>${e.sub}</span></button>`).join('');
+  let corpo = '';
+  if (t.etapa === 'ler') corpo = etapaLer(t);
+  else if (t.etapa === 'investigar') corpo = etapaInvestigar(t);
+  else if (t.etapa === 'conferir') corpo = etapaConferir(t);
+  else corpo = etapaLeitura(t);
+  return `
+    <div class="linha entre">
+      <button class="link" data-acao="voltar-biblioteca">← Mesa</button>
+      <button class="btn fino" data-acao="editar-texto">✎ Editar texto</button>
+    </div>
+    <nav class="etapas">${etapas}</nav>
+    ${corpo}`;
+}
+
+function cabFolha(t) { return `<h2>${esc(t.titulo)}</h2><div class="autor">${esc(t.autor || '')}</div>`; }
+
+// ── 1. LER ──
+function etapaLer(t) {
+  return `
+    <div class="mesa">
+      <div class="folha">${cabFolha(t)}${htmlTexto(t, 'limpo')}</div>
+      <div class="painel">
+        <div class="card pilha">
+          <h3>Antes de investigar</h3>
+          <p>Leia o texto <b>duas vezes</b>. Na segunda, em voz alta e devagar.</p>
+          <p class="muted">Ainda não procure nada: só deixe o texto agir.</p>
+        </div>
+        <div class="card pilha">
+          <label class="campo"><span>Primeira impressão</span>
+            <textarea data-campo="impressao" rows="5" placeholder="O que ficou? Um incômodo, uma imagem, uma sensação, uma pergunta… Vale escrever pouco.">${esc(t.impressao)}</textarea></label>
+          <p class="small muted">Ela fica guardada. No fim, você compara com a sua leitura.</p>
+          <button class="btn pri" data-etapa="investigar">Comecei a investigar →</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── 2. INVESTIGAR ──
+function perguntasDaLente(t, lente) { return PERGUNTAS[lente].filter(p => p.para === 'ambos' || p.para === t.tipo); }
+
+function dicaAuto(chave, t) {
+  const vs = versosDe(t.corpo);
+  const poema = t.tipo !== 'prosa';
+  const onde = n => poema ? `o verso ${n}` : `a linha ${n}`;
+  switch (chave) {
+    case 'rima': {
+      const p = paresDeRima(vs);
+      if (!p.length) return 'Talvez este texto não tenha rimas regulares — e isso também é um achado.';
+      const [a, b] = p[Math.min(1, p.length - 1)];
+      return `Compare o fim do verso ${a} com o fim do verso ${b}. Leia os dois em voz alta.`;
+    }
+    case 'aliteracao': {
+      const a = aliteracoes(vs);
+      return a.length ? `Olhe com calma ${onde(a[0].verso)}. Leia só o começo de cada palavra.` : 'Aqui o som talvez esteja mais nas vogais que nas consoantes.';
+    }
+    case 'enjambement': {
+      const e = enjambements(vs);
+      return e.length ? `Leia o verso ${e[0]} sem parar no fim. Onde a frase realmente termina?` : 'Parece que aqui cada verso fecha a sua frase. Por que o texto seria tão "arrumado"?';
+    }
+    case 'anafora': {
+      const a = anaforas(vs);
+      return a.length ? `Uma mesma palavra abre ${a[0].versos.length} versos. Procure-a.` : 'Não há uma palavra repetida no início — olhe as estruturas (perguntas, negações) em vez das palavras.';
+    }
+    case 'repeticao': {
+      const r = repeticoes(t.corpo);
+      return r.length ? `A palavra que mais volta aparece ${r[0].vezes} vezes. Ela é um substantivo ou um verbo?` : 'Quase nada se repete. Procure então sinônimos: a mesma ideia com palavras diferentes.';
+    }
+    case 'volta': {
+      const v = voltas(vs);
+      return v.length ? `Há uma palavra de contraste em ${onde(v[0])}.` : 'Não há "mas" nem "porém". Procure a virada no tom ou numa pergunta.';
+    }
+    case 'interlocutor': {
+      const i = interlocutores(vs);
+      return i.length ? `Olhe ${onde(i[0])}: há uma marca de 2ª pessoa ali.` : 'Não há "tu" nem "vós" explícitos. Quem seria o leitor ideal deste texto?';
+    }
+  }
+  return '';
+}
+
+function htmlPergunta(t, p, lente) {
+  const usadas = t.dicas[p.id] || 0;
+  const resp = t.respostas[p.id] || '';
+  const degraus = p.dicas.slice(0, usadas).map((d, i) =>
+    `<div class="degrau"><b>Dica ${i + 1}</b>${esc(typeof d === 'string' ? d : dicaAuto(d.auto, t))}</div>`).join('');
+  let extra = '';
+  if (p.acao === 'contar') {
+    const vs = versosDe(t.corpo);
+    extra = `<div class="contagem">${vs.map(v => `<span class="muted small">${v.n}</span><span class="v" title="${esc(v.texto)}">${esc(v.texto)}</span>
+      <input type="number" min="1" max="30" inputmode="numeric" data-contar="${v.n}" value="${t.contagem[v.n] ?? ''}" aria-label="sílabas do verso ${v.n}">`).join('')}</div>`;
+  }
+  if (p.acao === 'esquema') {
+    extra = `<label class="campo" style="margin-top:10px"><span>Seu esquema</span><input type="text" data-campo="esquema" placeholder="ex.: ABAB CDCD…" value="${esc(t.esquema)}" style="font-family:var(--f-texto);letter-spacing:.15em;text-transform:uppercase"></label>`;
+  }
+  const feita = resp.trim() || (p.acao === 'contar' && Object.keys(t.contagem).length) || (p.acao === 'esquema' && t.esquema.trim());
+  return `
+    <div class="card pergunta ${feita ? 'feita' : ''}" style="--cor:${cor(lente)}">
+      <div class="q">${esc(p.texto)}</div>
+      ${extra}
+      <textarea data-resposta="${p.id}" rows="2" placeholder="O que você percebeu…" style="margin-top:10px">${esc(resp)}</textarea>
+      ${degraus}
+      <div class="linha entre" style="margin-top:8px">
+        <div class="linha">${p.conceitos.map(c => `<button class="link small" data-conceito="${c}">📘 ${esc(CONCEITOS.find(x => x.id === c)?.termo || c)}</button>`).join('')}</div>
+        ${usadas < p.dicas.length ? `<button class="btn fino" data-dica="${p.id}">💡 ${usadas ? 'Mais uma dica' : 'Quero uma dica'}</button>` : '<span class="small muted">sem mais dicas — o resto é seu</span>'}
+      </div>
+    </div>`;
+}
+
+function htmlCompositor(t) {
+  if (!UI.sel.size) {
+    return `<div class="card small muted">✍️ Toque nas palavras do texto para selecioná-las (podem ser de versos diferentes). Toque no número do verso para pegar o verso inteiro.</div>`;
+  }
+  const pal = palavrasDe(t);
+  const sel = [...UI.sel].sort((a, b) => a - b).map(i => pal[i]).join(' · ');
+  const camada = UI.lente;
+  return `
+    <div class="card compositor pilha">
+      <div class="linha entre"><b>Marcar: <span style="font-family:var(--f-texto);font-style:italic;font-weight:400">${esc(sel)}</span></b>
+        <button class="btn fino" data-acao="limpar-sel">limpar</button></div>
+      <div class="lentes">${ORDEM_CAMADAS.map(c => `<button class="chip" style="--cor:${cor(c)}" data-camada-marca="${c}" aria-pressed="${c === camada}"><span class="pt"></span>${CAMADAS[c].nome}</button>`).join('')}</div>
+      <div class="lentes" id="rotulos">${ROTULOS[camada].map(r => `<button class="chip" data-rotulo="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+      <input type="text" id="mk-rotulo" placeholder="Nome da marca (escolha acima ou escreva o seu)">
+      <textarea id="mk-nota" rows="2" placeholder="Por que marcou? (opcional, mas é aqui que a descoberta fica registrada)"></textarea>
+      <button class="btn pri" data-acao="salvar-marca">Salvar marca</button>
+    </div>`;
+}
+
+function htmlListaMarcas(t, camada) {
+  const pal = palavrasDe(t);
+  const mks = t.marcas.filter(m => !camada || m.camada === camada);
+  if (!mks.length) return '<p class="small muted">Nenhuma marca nesta lente ainda.</p>';
+  return mks.map(m => `
+    <div class="marca-item ${UI.foco === m.id ? 'ativa' : ''}" data-foco="${m.id}" style="--cor:${cor(m.camada)}">
+      <span class="barra"></span>
+      <div style="flex:1;min-width:0">
+        <div><b>${esc(m.rotulo || CAMADAS[m.camada].nome)}</b> · <span class="pal">${esc(m.palavras.map(i => pal[i]).join(' · '))}</span></div>
+        ${m.nota ? `<div class="small muted">${esc(m.nota)}</div>` : ''}
+      </div>
+      <button class="btn fino" data-apagar-marca="${m.id}" title="Apagar marca">✕</button>
+    </div>`).join('');
+}
+
+function etapaInvestigar(t) {
+  const lente = UI.lente;
+  const vis = ORDEM_CAMADAS.map(c => {
+    const n = t.marcas.filter(m => m.camada === c).length;
+    return `<button class="chip ${UI.camadasOff.has(c) ? 'off' : ''}" style="--cor:${cor(c)}" data-vis="${c}" title="Mostrar/esconder"><span class="pt"></span>${CAMADAS[c].emoji} ${n}</button>`;
+  }).join('');
+  return `
+    <div class="mesa investigar">
+      <div class="folha">
+        <div class="camadas-vis"><span class="small muted" style="align-self:center">camadas visíveis:</span>${vis}</div>
+        ${cabFolha(t)}<div id="area-texto">${htmlTexto(t)}</div>
+      </div>
+      <div class="painel">
+        <div class="lentes">${ORDEM_CAMADAS.map(c => `<button class="chip" style="--cor:${cor(c)}" data-lente="${c}" aria-pressed="${c === lente}"><span class="pt"></span>${CAMADAS[c].emoji} ${CAMADAS[c].nome}</button>`).join('')}</div>
+        <div id="compositor">${htmlCompositor(t)}</div>
+        ${perguntasDaLente(t, lente).map(p => htmlPergunta(t, p, lente)).join('')}
+        <div class="card"><h3 style="margin-bottom:8px">Suas marcas — ${CAMADAS[lente].nome}</h3><div id="lista-marcas">${htmlListaMarcas(t, lente)}</div></div>
+        <div class="linha entre"><span class="small muted">Quando quiser comparar com o que o app enxerga:</span><button class="btn" data-etapa="conferir">Conferir →</button></div>
+      </div>
+    </div>`;
+}
+
+// Atualizações parciais (sem perder o foco dos campos)
+function atualizarTexto() { const a = $('#area-texto'); if (a) a.innerHTML = htmlTexto(textoAtual()); }
+function atualizarCompositor() { const a = $('#compositor'); if (a) a.innerHTML = htmlCompositor(textoAtual()); }
+function atualizarLista() { const a = $('#lista-marcas'); if (a) a.innerHTML = htmlListaMarcas(textoAtual(), UI.lente); }
+function posRenderTexto() {}
+
+// ── 3. CONFERIR ──
+function tentouLente(t, lente) {
+  if (t.marcas.some(m => m.camada === lente)) return true;
+  if (perguntasDaLente(t, lente).some(p => (t.respostas[p.id] || '').trim())) return true;
+  if (lente === 'som' && (Object.keys(t.contagem).length || t.esquema.trim())) return true;
+  return false;
+}
+
+function etapaConferir(t) {
+  const lente = UI.lente;
+  let conteudo;
+  if (!tentouLente(t, lente)) {
+    conteudo = `<div class="card trava"><div class="cadeado">🔒</div><h3>Primeiro a sua tentativa</h3>
+      <p class="muted">A conferência de <b>${CAMADAS[lente].nome}</b> abre quando você tiver feito ao menos uma marca ou respondido a uma pergunta dessa lente.</p>
+      <button class="btn pri" data-etapa="investigar">Voltar a investigar</button></div>`;
+  } else {
+    conteudo = conferirLente(t, lente);
+  }
+  return `
+    <div class="lentes" style="margin-bottom:14px">${ORDEM_CAMADAS.map(c => `<button class="chip" style="--cor:${cor(c)}" data-lente="${c}" aria-pressed="${c === lente}"><span class="pt"></span>${tentouLente(t, c) ? '' : '🔒 '}${CAMADAS[c].nome}</button>`).join('')}</div>
+    <div class="aviso" style="margin-bottom:14px">O app confere por regras. Ele erra em alguns casos (poetas juntam e separam sílabas de propósito). Onde vocês discordarem, a pergunta é: <b>qual leitura o verso pede?</b></div>
+    ${conteudo}`;
+}
+
+function marcadasNaCamada(t, camada) {
+  const set = new Set(); t.marcas.filter(m => m.camada === camada).forEach(m => m.palavras.forEach(i => set.add(i))); return set;
+}
+
+function conferirLente(t, lente) {
+  const vs = versosDe(t.corpo);
+  const poema = t.tipo !== 'prosa';
+  const vDaP = versoDaPalavra(t);
+  const versosMarcados = camada => new Set([...marcadasNaCamada(t, camada)].map(i => vDaP[i]));
+
+  if (lente === 'som' && poema) {
+    const linhas = vs.map(v => {
+      const e = escandir(v.texto);
+      const sua = t.contagem[v.n];
+      const st = sua == null || sua === '' ? '<span class="muted">—</span>' : (+sua === e.silabas ? '<span class="bate">✓ ' + sua + '</span>' : `<span class="difere">${sua}</span>`);
+      const esc_ = e.palavras.map((p, i) => {
+        let s = esc(p.txt);
+        if (i === e.palavras.length - 1 && e.posTonicas) {
+          const corte = p.nuc[p.ton].j;
+          s = esc(p.txt.slice(0, corte)) + `<span class="pos">${esc(p.txt.slice(corte))}</span>`;
+        }
+        return s + (e.elisoes.includes(i) ? '<span class="el">‿</span>' : ' ');
+      }).join('');
+      return `<tr><td class="muted">${v.n}</td><td class="vs escansao">${esc_}</td><td>${st}</td><td><b>${e.silabas}</b></td></tr>`;
+    }).join('');
+    const sq = esquemaRimas(vs);
+    const porEstrofe = []; vs.forEach((v, i) => { (porEstrofe[v.estrofe] = porEstrofe[v.estrofe] || []).push(sq.letras[i]); });
+    const appEsq = porEstrofe.map(e => e.join('')).join(' ');
+    const seuEsq = (t.esquema || '').toUpperCase().replace(/[^A-Z]/g, '');
+    const bateEsq = seuEsq && seuEsq === appEsq.replace(/[^A-Z]/g, '');
+    const alit = aliteracoes(vs);
+    const somMarcado = versosMarcados('som');
+    return `
+      <div class="card pilha">
+        <h3>Sílabas poéticas</h3>
+        <p class="small muted"><span class="escansao"><span class="el">‿</span></span> = sinalefa (duas vogais viram uma sílaba) · <span class="escansao"><span class="pos">riscado</span></span> = depois da última tônica, não conta.</p>
+        <table class="cmp"><thead><tr><th>#</th><th>verso</th><th>você</th><th>app</th></tr></thead><tbody>${linhas}</tbody></table>
+      </div>
+      <div class="card pilha">
+        <h3>Esquema de rimas</h3>
+        <div class="linha" style="gap:24px">
+          <div><div class="small muted">você</div><div style="font:600 1.2rem var(--f-texto);letter-spacing:.12em">${esc(t.esquema || '—')}</div></div>
+          <div><div class="small muted">app</div><div style="font:600 1.2rem var(--f-texto);letter-spacing:.12em">${appEsq}</div></div>
+          ${seuEsq ? `<div class="${bateEsq ? 'bate' : 'difere'}">${bateEsq ? '✓ iguais' : 'diferentes — compare estrofe por estrofe'}</div>` : ''}
+        </div>
+        <p class="small muted">"–" = verso sem par de rima. O app compara a partir da vogal tônica da última palavra.</p>
+      </div>
+      <div class="card pilha">
+        <h3>Sons repetidos (consoante inicial em 3+ palavras)</h3>
+        ${alit.length ? `<table class="cmp"><thead><tr><th>verso</th><th>som</th><th>você marcou algo de som aqui?</th></tr></thead><tbody>${alit.map(a => `<tr><td>${a.verso}</td><td><b>${a.som}</b> × ${a.vezes}</td><td>${somMarcado.has(a.verso) ? '<span class="bate">sim</span>' : '<span class="muted">não</span>'}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">O app não achou aliteração evidente. Se você achou assonâncias, elas valem — o app não as procura.</p>'}
+      </div>`;
+  }
+  if (lente === 'sintaxe') {
+    const enj = poema ? enjambements(vs) : [];
+    const ana = anaforas(vs);
+    const mk = versosMarcados('sintaxe');
+    return `
+      ${poema ? `<div class="card pilha"><h3>Versos em que a frase continua no seguinte</h3>
+        <p class="small muted">Regra do app: o verso termina sem pontuação e o próximo está na mesma estrofe.</p>
+        ${enj.length ? `<table class="cmp"><thead><tr><th>verso</th><th>texto</th><th>você marcou?</th></tr></thead><tbody>${enj.map(n => `<tr><td>${n}→${n + 1}</td><td class="vs">${esc(vs[n - 1].texto)} <span class="muted">/ ${esc(vs[n].texto)}</span></td><td>${mk.has(n) || mk.has(n + 1) ? '<span class="bate">sim</span>' : '<span class="muted">não</span>'}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nenhum — cada verso fecha sua frase.</p>'}</div>` : ''}
+      <div class="card pilha"><h3>Começos repetidos</h3>
+        ${ana.length ? ana.map(a => `<p><b>"${esc(a.palavra)}"</b> abre os versos ${a.versos.join(', ')}.</p>`).join('') : '<p class="muted">Nenhuma palavra abre 3 ou mais versos.</p>'}
+        <p class="small muted">Inversões e pausas o app não confere: releia as suas marcas com o conceito ao lado.</p>
+        <div class="linha"><button class="link" data-conceito="hiperbato">📘 Hipérbato</button><button class="link" data-conceito="pausa">📘 Pontuação e pausa</button></div>
+      </div>`;
+  }
+  if (lente === 'campo') {
+    const rep = repeticoes(t.corpo);
+    const pal = palavrasDe(t);
+    const marcadas = new Set([...marcadasNaCamada(t, 'campo')].map(i => semAcentoUI(pal[i].toLowerCase())));
+    return `<div class="card pilha"><h3>Palavras que voltam</h3>
+      ${rep.length ? `<table class="cmp"><thead><tr><th>palavra</th><th>vezes</th><th>você marcou?</th></tr></thead><tbody>${rep.slice(0, 15).map(r => `<tr><td class="vs">${esc(r.palavra)}</td><td>${r.vezes}</td><td>${marcadas.has(semAcentoUI(r.palavra)) ? '<span class="bate">sim</span>' : '<span class="muted">não</span>'}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nenhuma palavra de conteúdo se repete.</p>'}
+      <p class="small muted">Os grupos de sentido (os "mundos" que você nomeou) não têm gabarito. Pergunte: algum grupo atravessa o texto inteiro?</p></div>`;
+  }
+  // figura, tensão, voz (e som em prosa): sem gabarito — autoconferência guiada
+  const roteiros = {
+    figura: ['Em cada metáfora que você marcou: você escreveu os dois termos e o que os une?', 'Alguma "metáfora" é na verdade uma metonímia (vizinhança, não semelhança)? Veja o conceito.', 'Há opostos que você chamou de antítese mas que são ditos da mesma coisa? Então é paradoxo.', 'Qual figura é a mais importante do texto? Por quê ela, e não as outras?'],
+    tensao: ['A virada que você marcou: o que vem antes e o que vem depois dela?', 'O fim confirma, contradiz ou responde ao começo?', 'A sua estranheza de primeira leitura foi resolvida? Se não, ela pode ser o centro do texto.'],
+    voz: ['A voz que você descreveu: cada traço que você atribuiu está no texto, ou foi suposição?', 'Se há um interlocutor, ele responde? O que o silêncio dele faz?', 'A voz muda ao longo do texto (de tom, de certeza)?'],
+    som: ['Leia um parágrafo em voz alta: há frases com ritmo marcado ou sons que se repetem?', 'As frases são longas ou curtas? Onde o ritmo acelera?'],
+  };
+  const marcas = t.marcas.filter(m => m.camada === lente);
+  return `<div class="card pilha"><h3>${CAMADAS[lente].emoji} ${CAMADAS[lente].nome}: confira com você mesmo</h3>
+    <p class="muted">Aqui não há gabarito automático — e é bom que não haja. Passe pelas perguntas olhando para as suas ${marcas.length} marca${marcas.length === 1 ? '' : 's'}.</p>
+    <ol>${(roteiros[lente] || []).map(r => `<li style="margin:6px 0">${esc(r)}</li>`).join('')}</ol>
+    <div class="linha">${CONCEITOS.filter(c => c.camada === lente).map(c => `<button class="link small" data-conceito="${c.id}">📘 ${esc(c.termo)}</button>`).join(' ')}</div>
+  </div>
+  <div class="card"><h3 style="margin-bottom:8px">Suas marcas</h3>${htmlListaMarcas(t, lente)}</div>`;
+}
+const semAcentoUI = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+// ── 4. SUA LEITURA ──
+function etapaLeitura(t) {
+  const pal = palavrasDe(t);
+  const ev = new Set(t.evidencias || []);
+  const lista = t.marcas.length ? t.marcas.map(m => `
+    <label class="evid" style="border-left:4px solid ${cor(m.camada)}">
+      <input type="checkbox" data-evid="${m.id}" ${ev.has(m.id) ? 'checked' : ''}>
+      <span><b>${esc(m.rotulo || CAMADAS[m.camada].nome)}</b> · <i style="font-family:var(--f-texto)">${esc(m.palavras.map(i => pal[i]).join(' · '))}</i>
+      ${m.nota ? `<br><span class="small muted">${esc(m.nota)}</span>` : ''}</span>
+    </label>`).join('') : '<p class="muted">Você ainda não fez marcas. Uma leitura sem marcas é possível, mas fica sem provas.</p>';
+  return `
+    <div class="mesa">
+      <div class="painel">
+        <div class="card pilha">
+          <h3>Sua primeira impressão</h3>
+          <div class="exemplo" style="--cor:var(--muted)">${esc(t.impressao || '(você não anotou)')}</div>
+        </div>
+        <div class="card pilha">
+          <label class="campo"><span>O que este texto faz — na sua leitura de agora?</span>
+            <textarea data-campo="leitura" rows="7" placeholder="Não é resumo. Diga o que o texto faz e como faz, apoiado no que você marcou.">${esc(t.leitura)}</textarea></label>
+          <label class="campo"><span>O que mudou desde a primeira impressão?</span>
+            <textarea data-campo="mudou" rows="3">${esc(t.mudou)}</textarea></label>
+          <label class="campo"><span>Uma pergunta que ficou</span>
+            <textarea data-campo="duvida" rows="2" placeholder="Leituras boas terminam com uma pergunta melhor do que a do começo.">${esc(t.duvida)}</textarea></label>
+        </div>
+      </div>
+      <div class="painel">
+        <div class="card pilha">
+          <h3>Evidências</h3>
+          <p class="small muted">Escolha as marcas que sustentam a sua leitura. Se nenhuma sustenta, talvez a leitura precise mudar — ou falte procurar.</p>
+          ${lista}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ═══ CONCEITOS ═══
+function telaConceitos() {
+  const q = semAcentoUI(UI.busca.toLowerCase());
+  const lista = CONCEITOS.filter(c => (!UI.filtroCamada || c.camada === UI.filtroCamada) &&
+    (!q || semAcentoUI((c.termo + ' ' + c.def).toLowerCase()).includes(q)));
+  return `
+    <div class="cab"><div><h2>Conceitos</h2><p class="muted">Ferramentas para olhar. Os exemplos vêm de <b>outros</b> textos, para não resolver o seu.</p></div></div>
+    <div class="linha" style="margin-bottom:12px"><input type="text" id="busca-conceito" placeholder="Buscar (ex.: rima, narrador, metáfora)" value="${esc(UI.busca)}" style="max-width:380px"></div>
+    <div class="lentes" style="margin-bottom:18px">
+      <button class="chip" data-filtro="" aria-pressed="${!UI.filtroCamada}">Todos</button>
+      ${ORDEM_CAMADAS.map(c => `<button class="chip" style="--cor:${cor(c)}" data-filtro="${c}" aria-pressed="${UI.filtroCamada === c}"><span class="pt"></span>${CAMADAS[c].nome}</button>`).join('')}
+    </div>
+    <div class="grade">${lista.map(c => `
+      <article class="card conceito" style="--cor:${cor(c.camada)}" data-conceito="${c.id}">
+        <div class="small muted">${CAMADAS[c.camada].emoji} ${CAMADAS[c.camada].nome}</div>
+        <h3 style="margin:4px 0 6px">${esc(c.termo)}</h3>
+        <div class="def">${esc(c.def)}</div>
+      </article>`).join('') || '<div class="vazio">Nada encontrado.</div>'}</div>`;
+}
+
+function modalConceito(id) {
+  const c = CONCEITOS.find(x => x.id === id); if (!c) return;
+  abrirModal(`
+    <button class="btn fino fechar" data-acao="fechar-modal">✕</button>
+    <div class="small muted">${CAMADAS[c.camada].emoji} ${CAMADAS[c.camada].nome}</div>
+    <h2 style="margin:4px 0 12px">${esc(c.termo)}</h2>
+    <p>${esc(c.def)}</p>
+    <div class="exemplo" style="--cor:${cor(c.camada)};margin-top:14px">${esc(c.exemplo)}</div>
+    <div class="fonte">${esc(c.fonte)}</div>
+    <h3 style="margin-top:18px">🔎 Como perceber</h3>
+    <p>${esc(c.como)}</p>
+    ${c.rel.length ? `<h3 style="margin-top:18px">Veja também</h3><div class="linha">${c.rel.map(r => CONCEITOS.find(x => x.id === r)).filter(Boolean).map(r => `<button class="chip" style="--cor:${cor(r.camada)}" data-conceito="${r.id}"><span class="pt"></span>${esc(r.termo)}</button>`).join('')}</div>` : ''}`);
+}
+
+// ═══ CADERNO DO LIVRO ═══
+const CORES_PESSOA = ['#8A3B2E', '#2D6FB5', '#3C8A4E', '#7A4BC2', '#B8860B', '#B83B7A', '#1F7A6E', '#C0552B', '#4A5A8A', '#7A5C3A'];
+const corPessoa = (l, id) => CORES_PESSOA[Math.max(0, l.personagens.findIndex(p => p.id === id)) % CORES_PESSOA.length];
+const iniciais = n => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('');
+const ate = l => (l.ateCap ? +l.ateCap : Infinity);
+const visivel = (l, cap) => !cap || +cap <= ate(l);
+
+function telaLivros() {
+  return `
+    <div class="cab">
+      <div><h2>Caderno do livro</h2><p class="muted">Personagens, cenas e citações — anotados por você, capítulo a capítulo.</p></div>
+      <button class="btn pri" data-acao="novo-livro">＋ Novo livro</button>
+    </div>
+    ${S.livros.length ? `<div class="grade">${S.livros.map(l => `
+      <article class="card cartao-texto" data-abrir-livro="${l.id}">
+        <h3>${esc(l.titulo)}</h3>
+        <div class="muted small">${esc(l.autor || '')}</div>
+        <div class="linha small" style="margin-top:10px;gap:14px">
+          <span>📍 cap. ${esc(l.capAtual || '—')}</span><span>👤 ${l.personagens.length}</span><span>🎬 ${l.cenas.length}</span><span>❝ ${l.citacoes.length}</span>
+        </div>
+      </article>`).join('')}</div>` : '<div class="vazio">Nenhum livro ainda. Comece pelo que você está lendo agora.</div>'}`;
+}
+
+function formLivro(l) {
+  return `
+    <button class="btn fino fechar" data-acao="fechar-modal">✕</button>
+    <h2>${l ? 'Editar livro' : 'Novo livro'}</h2>
+    <form id="form-livro" class="pilha" style="margin-top:14px">
+      <label class="campo"><span>Título</span><input type="text" name="titulo" required value="${esc(l?.titulo)}"></label>
+      <label class="campo"><span>Autor</span><input type="text" name="autor" value="${esc(l?.autor)}"></label>
+      <label class="campo"><span>Estou no capítulo</span><input type="number" name="capAtual" min="0" value="${esc(l?.capAtual)}"></label>
+      <div class="linha entre">${l ? '<button type="button" class="btn perigo" data-acao="apagar-livro">Apagar livro</button>' : '<span></span>'}<button class="btn pri">Salvar</button></div>
+    </form>`;
+}
+
+function telaLivro() {
+  const l = livroAtual();
+  const secoes = [['personagens', '👤 Personagens'], ['cenas', '🎬 Cenas'], ['mapa', '🕸️ Relações'], ['citacoes', '❝ Citações'], ['diario', '📓 Diário']];
+  const q = PERGUNTAS_LIVRO[UI.provocacao % PERGUNTAS_LIVRO.length];
+  let corpo = '';
+  if (UI.secao === 'personagens') corpo = secaoPersonagens(l);
+  else if (UI.secao === 'cenas') corpo = secaoCenas(l);
+  else if (UI.secao === 'mapa') corpo = secaoMapa(l);
+  else if (UI.secao === 'citacoes') corpo = secaoCitacoes(l);
+  else corpo = secaoDiario(l);
+  return `
+    <div class="linha entre"><button class="link" data-acao="voltar-livros">← Caderno</button><button class="btn fino" data-acao="editar-livro">✎ Editar livro</button></div>
+    <div class="cab" style="margin-top:10px">
+      <div><h2>${esc(l.titulo)}</h2><div class="muted">${esc(l.autor || '')}</div></div>
+      <div class="linha">
+        <label class="small">📍 Estou no cap. <input type="number" min="0" data-livro-campo="capAtual" value="${esc(l.capAtual)}" style="width:80px"></label>
+        <label class="small" title="Esconde o que foi anotado depois deste capítulo (útil para reler ou emprestar o caderno)">👁️ Mostrar até o cap. <input type="number" min="0" data-livro-campo="ateCap" value="${esc(l.ateCap)}" placeholder="tudo" style="width:80px"></label>
+      </div>
+    </div>
+    <div class="card provocacao pilha">
+      <div class="small muted">Pergunta de leitura</div>
+      <div class="q">${esc(q)}</div>
+      <div class="linha"><button class="btn pri fino" data-acao="responder-provocacao">Responder no diário</button><button class="btn fino" data-acao="outra-provocacao">Outra pergunta</button></div>
+    </div>
+    <nav class="subabas">${secoes.map(([id, n]) => `<button data-secao="${id}" aria-current="${UI.secao === id}">${n}</button>`).join('')}</nav>
+    ${corpo}`;
+}
+
+function secaoPersonagens(l) {
+  const ps = l.personagens.filter(p => visivel(l, p.primeiro));
+  return `
+    <div class="linha entre" style="margin-bottom:12px"><span class="muted small">${ps.length} personage${ps.length === 1 ? 'm' : 'ns'}</span><button class="btn" data-acao="novo-personagem">＋ Personagem</button></div>
+    ${ps.length ? `<div class="grade">${ps.map(p => {
+      const notas = (p.notas || []).filter(n => visivel(l, n.cap));
+      return `<article class="card pessoa cartao-texto" data-editar-personagem="${p.id}">
+        <h3><span class="avatar" style="background:${corPessoa(l, p.id)}">${esc(iniciais(p.nome))}</span>${esc(p.nome)}</h3>
+        <div class="small muted" style="margin-top:4px">${esc(p.papel || '')}${p.primeiro ? ` · aparece no cap. ${esc(p.primeiro)}` : ''}</div>
+        ${p.desejo ? `<p class="small"><b>Quer:</b> ${esc(p.desejo)}</p>` : ''}
+        ${p.tracos ? `<p class="small"><b>Como é:</b> ${esc(p.tracos)}</p>` : ''}
+        ${notas.length ? `<p class="small muted">📝 ${notas.length} anotaç${notas.length === 1 ? 'ão' : 'ões'} ao longo do livro · última no cap. ${esc(notas[notas.length - 1].cap || '?')}</p>` : ''}
+      </article>`;
+    }).join('')}</div>` : '<div class="vazio">Quem apareceu primeiro? Comece por ele.</div>'}`;
+}
+
+function formPersonagem(l, p) {
+  const outros = l.personagens.filter(x => !p || x.id !== p.id);
+  const notas = p?.notas || [];
+  const rels = p?.relacoes || [];
+  const ultimaNota = notas.length ? notas[notas.length - 1] : null;
+  return `
+    <button class="btn fino fechar" data-acao="fechar-modal">✕</button>
+    <h2>${p ? esc(p.nome) : 'Novo personagem'}</h2>
+    <form id="form-personagem" class="pilha" style="margin-top:14px" data-id="${p?.id || ''}">
+      <div class="linha" style="align-items:flex-start">
+        <label class="campo" style="flex:2;min-width:180px"><span>Nome</span><input type="text" name="nome" required value="${esc(p?.nome)}"></label>
+        <label class="campo" style="flex:1;min-width:120px"><span>Aparece no cap.</span><input type="number" name="primeiro" min="0" value="${esc(p?.primeiro)}"></label>
+      </div>
+      <label class="campo"><span>Papel na história</span><input type="text" name="papel" placeholder="protagonista, narrador, antagonista, testemunha…" value="${esc(p?.papel)}"></label>
+      <label class="campo"><span>Como é</span><textarea name="tracos" rows="2" placeholder="Só o que o texto mostra (e onde mostra).">${esc(p?.tracos)}</textarea></label>
+      <label class="campo"><span>O que quer — e o que impede</span><textarea name="desejo" rows="2">${esc(p?.desejo)}</textarea></label>
+      <div>
+        <h3>📝 Ao longo do livro</h3>
+        ${ultimaNota ? `<p class="small muted">Última anotação no cap. ${esc(ultimaNota.cap || '?')}. <b>Ele mudou desde então? Em quê?</b></p>` : '<p class="small muted">Anote por capítulo: assim você vê o personagem mudar.</p>'}
+        <div id="notas-personagem" class="pilha">${notas.map(n => `<div class="linha" style="align-items:flex-start"><input type="number" name="nota-cap" value="${esc(n.cap)}" placeholder="cap." style="width:80px"><textarea name="nota-txt" rows="2" style="flex:1">${esc(n.texto)}</textarea></div>`).join('')}</div>
+        <button type="button" class="btn fino" data-acao="mais-nota" style="margin-top:8px">＋ anotação</button>
+      </div>
+      <div>
+        <h3>🕸️ Relações</h3>
+        ${outros.length ? `<div id="rels" class="pilha">${rels.map(r => linhaRelacao(outros, r)).join('')}</div>
+          <button type="button" class="btn fino" data-acao="mais-relacao" style="margin-top:8px">＋ relação</button>` : '<p class="small muted">Crie outros personagens para ligar a este.</p>'}
+      </div>
+      <div class="linha entre">${p ? '<button type="button" class="btn perigo" data-acao="apagar-personagem">Apagar</button>' : '<span></span>'}<button class="btn pri">Salvar</button></div>
+    </form>`;
+}
+function linhaRelacao(outros, r) {
+  return `<div class="linha"><select name="rel-com" style="flex:1;min-width:140px">${outros.map(o => `<option value="${o.id}" ${r?.com === o.id ? 'selected' : ''}>${esc(o.nome)}</option>`).join('')}</select>
+    <input type="text" name="rel-tipo" placeholder="ex.: ama, teme, deve dinheiro a" value="${esc(r?.tipo)}" style="flex:2;min-width:160px">
+    <input type="number" name="rel-cap" placeholder="cap." value="${esc(r?.cap)}" style="width:80px"></div>`;
+}
+
+function secaoCenas(l) {
+  const cs = l.cenas.filter(c => visivel(l, c.cap)).sort((a, b) => (+a.cap || 0) - (+b.cap || 0));
+  const nome = id => l.personagens.find(p => p.id === id)?.nome || '?';
+  const titulo = id => l.cenas.find(c => c.id === id)?.titulo || '?';
+  return `
+    <div class="linha entre" style="margin-bottom:12px"><span class="muted small">${cs.length} cena${cs.length === 1 ? '' : 's'}, em ordem de capítulo</span><button class="btn" data-acao="nova-cena">＋ Cena</button></div>
+    ${cs.length ? `<div class="linha-tempo">${cs.map(c => `
+      <article class="card cena cartao-texto" data-editar-cena="${c.id}">
+        <div class="cap">cap. ${esc(c.cap || '?')}${c.lugar ? ` · 📍 ${esc(c.lugar)}` : ''}</div>
+        <h3 style="margin:2px 0 4px">${esc(c.titulo)}</h3>
+        ${c.acontece ? `<p class="small">${esc(c.acontece)}</p>` : ''}
+        ${c.muda ? `<p class="small"><b>O que muda:</b> ${esc(c.muda)}</p>` : ''}
+        <div>${(c.quem || []).map(id => `<span class="mini"><span class="pt" style="width:8px;height:8px;border-radius:50%;background:${corPessoa(l, id)}"></span>${esc(nome(id))}</span>`).join('')}
+        ${(c.lembra || []).map(id => `<span class="mini">↺ lembra: ${esc(titulo(id))}</span>`).join('')}</div>
+      </article>`).join('')}</div>` : '<div class="vazio">Anote as cenas que importam — não todas. Uma cena importa quando algo muda.</div>'}`;
+}
+
+function formCena(l, c) {
+  const outras = l.cenas.filter(x => !c || x.id !== c.id);
+  return `
+    <button class="btn fino fechar" data-acao="fechar-modal">✕</button>
+    <h2>${c ? 'Editar cena' : 'Nova cena'}</h2>
+    <form id="form-cena" class="pilha" style="margin-top:14px" data-id="${c?.id || ''}">
+      <div class="linha" style="align-items:flex-start">
+        <label class="campo" style="width:100px"><span>Cap.</span><input type="number" name="cap" min="0" value="${esc(c?.cap ?? l.capAtual)}"></label>
+        <label class="campo" style="flex:1;min-width:180px"><span>Título (seu)</span><input type="text" name="titulo" required value="${esc(c?.titulo)}"></label>
+      </div>
+      <label class="campo"><span>Lugar</span><input type="text" name="lugar" value="${esc(c?.lugar)}"></label>
+      <label class="campo"><span>O que acontece</span><textarea name="acontece" rows="3">${esc(c?.acontece)}</textarea></label>
+      <label class="campo"><span>O que muda depois desta cena?</span><textarea name="muda" rows="2" placeholder="Se nada muda, talvez a cena importe por outro motivo — qual?">${esc(c?.muda)}</textarea></label>
+      ${l.personagens.length ? `<div><b class="small">Quem está</b><div class="lentes" style="margin-top:6px">${l.personagens.map(p => `<label class="chip"><input type="checkbox" name="quem" value="${p.id}" ${(c?.quem || []).includes(p.id) ? 'checked' : ''}> ${esc(p.nome)}</label>`).join('')}</div></div>` : ''}
+      ${outras.length ? `<div><b class="small">Esta cena lembra alguma anterior?</b><div class="lentes" style="margin-top:6px">${outras.map(o => `<label class="chip"><input type="checkbox" name="lembra" value="${o.id}" ${(c?.lembra || []).includes(o.id) ? 'checked' : ''}> ${esc(o.titulo)}</label>`).join('')}</div></div>` : ''}
+      <div class="linha entre">${c ? '<button type="button" class="btn perigo" data-acao="apagar-cena">Apagar</button>' : '<span></span>'}<button class="btn pri">Salvar</button></div>
+    </form>`;
+}
+
+function secaoMapa(l) {
+  const ps = l.personagens.filter(p => visivel(l, p.primeiro));
+  if (ps.length < 2) return '<div class="vazio">O mapa aparece quando houver dois personagens ou mais, com relações anotadas na ficha de cada um.</div>';
+  const W = 760, H = 520, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 70;
+  const pos = {};
+  ps.forEach((p, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / ps.length; pos[p.id] = [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+  const arestas = [];
+  ps.forEach(p => (p.relacoes || []).forEach(r => { if (pos[r.com] && visivel(l, r.cap)) arestas.push({ de: p.id, para: r.com, tipo: r.tipo }); }));
+  const linhas = arestas.map(a => {
+    const [x1, y1] = pos[a.de], [x2, y2] = pos[a.para];
+    const mx = (x1 + x2) / 2 + (y2 - y1) * 0.08, my = (y1 + y2) / 2 - (x2 - x1) * 0.08;
+    return `<path d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" fill="none" stroke="${corPessoa(l, a.de)}" stroke-width="2" opacity=".7" marker-end="url(#seta)"/>
+      ${a.tipo ? `<text x="${mx}" y="${my}" text-anchor="middle" font-size="13" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="4">${esc(a.tipo)}</text>` : ''}`;
+  }).join('');
+  const nos = ps.map(p => { const [x, y] = pos[p.id]; return `<g data-editar-personagem="${p.id}" style="cursor:pointer">
+    <circle cx="${x}" cy="${y}" r="26" fill="${corPessoa(l, p.id)}"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${esc(iniciais(p.nome))}</text>
+    <text x="${x}" y="${y + 46}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">${esc(p.nome)}</text></g>`; }).join('');
+  return `<div class="card mapa"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de relações">
+    <defs><marker id="seta" viewBox="0 0 10 10" refX="34" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+    ${linhas}${nos}</svg>
+    ${arestas.length ? '' : '<p class="muted small" style="text-align:center">Nenhuma relação ainda: abra a ficha de um personagem e ligue-o a outro.</p>'}
+    <p class="small muted">Toque num personagem para abrir a ficha. As setas vão de quem sente/age para quem recebe.</p></div>`;
+}
+
+function secaoCitacoes(l) {
+  const cs = l.citacoes.filter(c => visivel(l, c.cap)).sort((a, b) => (+a.cap || 0) - (+b.cap || 0));
+  return `
+    <div class="card pilha" style="margin-bottom:16px">
+      <form id="form-citacao" class="pilha">
+        <textarea name="texto" rows="3" required placeholder="Copie o trecho exatamente como está."></textarea>
+        <div class="linha">
+          <input type="number" name="cap" placeholder="cap." value="${esc(l.capAtual)}" style="width:90px">
+          <input type="text" name="pag" placeholder="pág." style="width:90px">
+          <input type="text" name="nota" placeholder="Por que guardei?" style="flex:1;min-width:180px">
+          <button class="btn pri">Guardar</button>
+        </div>
+      </form>
+    </div>
+    ${cs.length ? cs.map(c => `<div class="card pilha" style="margin-bottom:12px">
+      <div class="citacao">${esc(c.texto)}</div>
+      <div class="linha entre small muted"><span>cap. ${esc(c.cap || '?')}${c.pag ? ` · pág. ${esc(c.pag)}` : ''}${c.nota ? ` — ${esc(c.nota)}` : ''}</span><button class="btn fino" data-apagar-citacao="${c.id}">✕</button></div>
+    </div>`).join('') : '<div class="vazio">Nenhuma citação guardada.</div>'}`;
+}
+
+function secaoDiario(l) {
+  const ds = l.diario.filter(d => visivel(l, d.cap)).slice().reverse();
+  return `
+    <div class="linha entre" style="margin-bottom:12px"><span class="muted small">Respostas às perguntas de leitura e notas livres</span><button class="btn" data-acao="nota-diario">＋ Nota livre</button></div>
+    ${ds.length ? ds.map(d => `<div class="card pilha" style="margin-bottom:12px">
+      <div class="linha entre"><span class="cap">cap. ${esc(d.cap || '?')}</span><button class="btn fino" data-apagar-diario="${d.id}">✕</button></div>
+      ${d.pergunta ? `<div style="font:italic 500 1rem var(--f-texto)" class="muted">${esc(d.pergunta)}</div>` : ''}
+      <div style="white-space:pre-line">${esc(d.resposta)}</div></div>`).join('') : '<div class="vazio">O diário guarda o que você pensou enquanto lia — e em que capítulo.</div>'}`;
+}
+
+function formDiario(l, pergunta) {
+  return `
+    <button class="btn fino fechar" data-acao="fechar-modal">✕</button>
+    <h2>Diário de leitura</h2>
+    ${pergunta ? `<p style="font:italic 500 1.1rem var(--f-texto)">${esc(pergunta)}</p>` : ''}
+    <form id="form-diario" class="pilha" data-pergunta="${esc(pergunta || '')}">
+      <label class="campo"><span>Cap.</span><input type="number" name="cap" value="${esc(l.capAtual)}" style="width:100px"></label>
+      <textarea name="resposta" rows="6" required></textarea>
+      <button class="btn pri">Guardar</button>
+    </form>`;
+}
+
+// ═══ MODAL ═══
+function abrirModal(html) {
+  $('#camada-modal').innerHTML = `<div class="veu" data-veu><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  const f = $('#camada-modal input, #camada-modal textarea'); if (f && !f.value) f.focus();
+}
+function fecharModal() { $('#camada-modal').innerHTML = ''; }
+
+function telaBackup() {
+  abrirModal(`
+    <button class="btn fino fechar" data-acao="fechar-modal">✕</button>
+    <h2>Cópia de segurança</h2>
+    <p class="muted">Tudo fica guardado só neste aparelho, dentro do navegador. Baixe uma cópia de vez em quando — e use-a para levar o caderno do PC para o tablet.</p>
+    <div class="pilha" style="margin-top:14px">
+      <button class="btn pri" data-acao="exportar">⬇️ Baixar cópia (.json)</button>
+      <label class="btn" style="text-align:center">⬆️ Restaurar de um arquivo<input type="file" accept=".json,application/json" id="importar" hidden></label>
+      <p class="small muted">Restaurar substitui o que está neste aparelho.</p>
+    </div>`);
+}
+
+// ═══ EVENTOS ═══
+document.addEventListener('click', e => {
+  const el = e.target;
+  const d = sel => el.closest(sel);
+  let x;
+
+  if (el.matches('[data-veu]')) return fecharModal();
+  if ((x = d('[data-conceito]'))) { modalConceito(x.dataset.conceito); return; }
+  if (d('#btn-backup')) return telaBackup();
+
+  // Mesa
+  if ((x = d('[data-abrir-texto]'))) { UI.textoId = x.dataset.abrirTexto; UI.sel.clear(); UI.foco = null; render(); window.scrollTo(0, 0); return; }
+  if ((x = d('[data-etapa]'))) { textoAtual().etapa = x.dataset.etapa; salvar(); render(); window.scrollTo(0, 0); return; }
+  if ((x = d('[data-lente]'))) { UI.lente = x.dataset.lente; UI.foco = null; render(); return; }
+  if ((x = d('[data-vis]'))) { const c = x.dataset.vis; UI.camadasOff.has(c) ? UI.camadasOff.delete(c) : UI.camadasOff.add(c); render(); return; }
+  if ((x = d('.investigar [data-w]'))) {
+    const w = +x.dataset.w; UI.sel.has(w) ? UI.sel.delete(w) : UI.sel.add(w); UI.foco = null;
+    atualizarTexto(); atualizarCompositor(); atualizarLista(); return;
+  }
+  if ((x = d('.investigar [data-verso]'))) {
+    const t = textoAtual(); const n = +x.dataset.verso; const vdp = versoDaPalavra(t);
+    const ws = vdp.map((v, i) => v === n ? i : -1).filter(i => i >= 0);
+    const todas = ws.every(i => UI.sel.has(i)); ws.forEach(i => todas ? UI.sel.delete(i) : UI.sel.add(i));
+    atualizarTexto(); atualizarCompositor(); return;
+  }
+  if ((x = d('[data-camada-marca]'))) {
+    UI.lente = x.dataset.camadaMarca;
+    const rot = $('#mk-rotulo').value, nota = $('#mk-nota').value;
+    render(); $('#mk-rotulo').value = rot; $('#mk-nota').value = nota; return;
+  }
+  if ((x = d('[data-rotulo]'))) { $('#mk-rotulo').value = x.dataset.rotulo; return; }
+  if ((x = d('[data-foco]')) && !d('[data-apagar-marca]')) {
+    UI.foco = UI.foco === x.dataset.foco ? null : x.dataset.foco;
+    if (textoAtual().etapa === 'investigar') { atualizarTexto(); atualizarLista(); } else render();
+    return;
+  }
+  if ((x = d('[data-apagar-marca]'))) {
+    const t = textoAtual(); const id = x.dataset.apagarMarca;
+    if (!confirm('Apagar esta marca?')) return;
+    t.marcas = t.marcas.filter(m => m.id !== id); t.evidencias = (t.evidencias || []).filter(v => v !== id);
+    if (UI.foco === id) UI.foco = null; salvar(); render(); return;
+  }
+  if ((x = d('[data-dica]'))) {
+    const t = textoAtual(); const id = x.dataset.dica; t.dicas[id] = (t.dicas[id] || 0) + 1; salvar();
+    const scroll = window.scrollY; render(); window.scrollTo(0, scroll); return;
+  }
+
+  // Caderno
+  if ((x = d('[data-abrir-livro]'))) { UI.livroId = x.dataset.abrirLivro; UI.secao = 'personagens'; UI.provocacao = Math.floor(Math.random() * PERGUNTAS_LIVRO.length); render(); window.scrollTo(0, 0); return; }
+  if ((x = d('[data-secao]'))) { UI.secao = x.dataset.secao; render(); return; }
+  if ((x = d('[data-editar-personagem]'))) { const l = livroAtual(); abrirModal(formPersonagem(l, l.personagens.find(p => p.id === x.dataset.editarPersonagem))); return; }
+  if ((x = d('[data-editar-cena]'))) { const l = livroAtual(); abrirModal(formCena(l, l.cenas.find(c => c.id === x.dataset.editarCena))); return; }
+  if ((x = d('[data-apagar-citacao]'))) { if (!confirm('Apagar esta citação?')) return; const l = livroAtual(); l.citacoes = l.citacoes.filter(c => c.id !== x.dataset.apagarCitacao); salvar(); render(); return; }
+  if ((x = d('[data-apagar-diario]'))) { if (!confirm('Apagar esta nota do diário?')) return; const l = livroAtual(); l.diario = l.diario.filter(c => c.id !== x.dataset.apagarDiario); salvar(); render(); return; }
+
+  if (!(x = d('[data-acao]'))) return;
+  const t = textoAtual(), l = livroAtual();
+  switch (x.dataset.acao) {
+    case 'fechar-modal': fecharModal(); break;
+    case 'novo-texto': abrirModal(formTexto()); break;
+    case 'editar-texto': abrirModal(formTexto(t)); break;
+    case 'apagar-texto':
+      if (!confirm(`Apagar "${t.titulo}" com todas as marcas e respostas? Isso não pode ser desfeito (a não ser por uma cópia de segurança).`)) return;
+      S.textos = S.textos.filter(x => x.id !== t.id); UI.textoId = null; salvar(); fecharModal(); render(); break;
+    case 'voltar-biblioteca': UI.textoId = null; UI.sel.clear(); UI.foco = null; render(); break;
+    case 'limpar-sel': UI.sel.clear(); atualizarTexto(); atualizarCompositor(); break;
+    case 'salvar-marca': {
+      if (!UI.sel.size) return;
+      t.marcas.push({ id: uid(), camada: UI.lente, palavras: [...UI.sel].sort((a, b) => a - b), rotulo: $('#mk-rotulo').value.trim(), nota: $('#mk-nota').value.trim(), criado: Date.now() });
+      UI.sel.clear(); salvar(); atualizarTexto(); atualizarCompositor(); atualizarLista();
+      document.querySelectorAll('[data-vis]').forEach(b => { if (b.dataset.vis === UI.lente) b.lastChild.textContent = ` ${CAMADAS[UI.lente].emoji} ${t.marcas.filter(m => m.camada === UI.lente).length}`; });
+      toast('Marca salva'); break;
+    }
+    case 'novo-livro': abrirModal(formLivro()); break;
+    case 'editar-livro': abrirModal(formLivro(l)); break;
+    case 'apagar-livro':
+      if (!confirm(`Apagar o caderno de "${l.titulo}" inteiro? Isso não pode ser desfeito (a não ser por uma cópia de segurança).`)) return;
+      S.livros = S.livros.filter(x => x.id !== l.id); UI.livroId = null; salvar(); fecharModal(); render(); break;
+    case 'voltar-livros': UI.livroId = null; render(); break;
+    case 'novo-personagem': abrirModal(formPersonagem(l)); break;
+    case 'nova-cena': abrirModal(formCena(l)); break;
+    case 'mais-nota': $('#notas-personagem').insertAdjacentHTML('beforeend', `<div class="linha" style="align-items:flex-start"><input type="number" name="nota-cap" value="${esc(l.capAtual)}" placeholder="cap." style="width:80px"><textarea name="nota-txt" rows="2" style="flex:1"></textarea></div>`); break;
+    case 'mais-relacao': {
+      const id = $('#form-personagem').dataset.id;
+      $('#rels').insertAdjacentHTML('beforeend', linhaRelacao(l.personagens.filter(p => p.id !== id), { cap: l.capAtual })); break;
+    }
+    case 'apagar-personagem': {
+      const id = $('#form-personagem').dataset.id; const p = l.personagens.find(x => x.id === id);
+      if (!confirm(`Apagar ${p.nome}? As relações com ele também saem.`)) return;
+      l.personagens = l.personagens.filter(x => x.id !== id);
+      l.personagens.forEach(o => o.relacoes = (o.relacoes || []).filter(r => r.com !== id));
+      l.cenas.forEach(c => c.quem = (c.quem || []).filter(q => q !== id));
+      salvar(); fecharModal(); render(); break;
+    }
+    case 'apagar-cena': {
+      const id = $('#form-cena').dataset.id;
+      if (!confirm('Apagar esta cena?')) return;
+      l.cenas = l.cenas.filter(c => c.id !== id); l.cenas.forEach(c => c.lembra = (c.lembra || []).filter(q => q !== id));
+      salvar(); fecharModal(); render(); break;
+    }
+    case 'outra-provocacao': UI.provocacao++; render(); break;
+    case 'responder-provocacao': abrirModal(formDiario(l, PERGUNTAS_LIVRO[UI.provocacao % PERGUNTAS_LIVRO.length])); break;
+    case 'nota-diario': abrirModal(formDiario(l, '')); break;
+    case 'exportar': {
+      const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `marginalia-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000); break;
+    }
+  }
+});
+
+// Campos que salvam enquanto você digita
+document.addEventListener('input', e => {
+  const el = e.target; const t = textoAtual(); const l = livroAtual();
+  if (el.dataset.campo && t) { t[el.dataset.campo] = el.value; salvar(); return; }
+  if (el.dataset.resposta && t) {
+    t.respostas[el.dataset.resposta] = el.value; salvar();
+    el.closest('.pergunta')?.classList.toggle('feita', !!el.value.trim()); return;
+  }
+  if (el.dataset.contar && t) { if (el.value === '') delete t.contagem[el.dataset.contar]; else t.contagem[el.dataset.contar] = +el.value; salvar(); return; }
+  if (el.id === 'busca-conceito') { UI.busca = el.value; const pos = el.selectionStart; render(); const b = $('#busca-conceito'); b.focus(); b.setSelectionRange(pos, pos); return; }
+  if (el.dataset.livroCampo && l) { l[el.dataset.livroCampo] = el.value; salvar(); return; }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.livroCampo) { render(); return; }
+  if (el.dataset.evid) {
+    const t = textoAtual(); const s = new Set(t.evidencias || []);
+    el.checked ? s.add(el.dataset.evid) : s.delete(el.dataset.evid); t.evidencias = [...s]; salvar(); return;
+  }
+  if (el.id === 'importar' && el.files[0]) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const novo = JSON.parse(r.result);
+        if (!novo.versao || !Array.isArray(novo.textos)) throw new Error('formato');
+        if (!confirm(`Substituir o que está neste aparelho por esta cópia (${novo.textos.length} textos, ${(novo.livros || []).length} livros)?`)) return;
+        S = { livros: [], ...novo }; localStorage.setItem(CHAVE, JSON.stringify(S));
+        UI.textoId = null; UI.livroId = null; fecharModal(); render(); toast('Cópia restaurada');
+      } catch (err) { alert('Este arquivo não parece uma cópia da Marginália.'); }
+    };
+    r.readAsText(el.files[0]);
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target; const fd = new FormData(f); const v = k => (fd.get(k) || '').toString().trim();
+  const l = livroAtual();
+  if (f.id === 'form-texto') {
+    const t = textoAtual();
+    if (t && UI.aba === 'mesa' && UI.textoId) { Object.assign(t, { titulo: v('titulo'), autor: v('autor'), tipo: v('tipo'), corpo: fd.get('corpo').toString().replace(/\s+$/, '') }); }
+    else {
+      const novo = { id: uid(), titulo: v('titulo'), autor: v('autor'), tipo: v('tipo'), corpo: fd.get('corpo').toString().replace(/\s+$/, ''), criado: Date.now(), etapa: 'ler', impressao: '', marcas: [], respostas: {}, dicas: {}, contagem: {}, esquema: '', leitura: '', mudou: '', duvida: '', evidencias: [] };
+      S.textos.unshift(novo); UI.textoId = novo.id;
+    }
+  } else if (f.id === 'form-livro') {
+    if (l && UI.livroId) Object.assign(l, { titulo: v('titulo'), autor: v('autor'), capAtual: v('capAtual') });
+    else { const novo = { id: uid(), titulo: v('titulo'), autor: v('autor'), capAtual: v('capAtual'), ateCap: '', personagens: [], cenas: [], citacoes: [], diario: [], criado: Date.now() }; S.livros.unshift(novo); UI.livroId = novo.id; UI.secao = 'personagens'; }
+  } else if (f.id === 'form-personagem') {
+    const caps = fd.getAll('nota-cap'), txts = fd.getAll('nota-txt');
+    const notas = txts.map((tx, i) => ({ cap: caps[i], texto: tx.toString().trim() })).filter(n => n.texto);
+    const coms = fd.getAll('rel-com'), tipos = fd.getAll('rel-tipo'), rcaps = fd.getAll('rel-cap');
+    const relacoes = coms.map((c, i) => ({ com: c, tipo: tipos[i].toString().trim(), cap: rcaps[i] })).filter(r => r.com);
+    const dados = { nome: v('nome'), primeiro: v('primeiro'), papel: v('papel'), tracos: v('tracos'), desejo: v('desejo'), notas, relacoes };
+    const p = l.personagens.find(x => x.id === f.dataset.id);
+    if (p) Object.assign(p, dados); else l.personagens.push({ id: uid(), ...dados });
+  } else if (f.id === 'form-cena') {
+    const dados = { cap: v('cap'), titulo: v('titulo'), lugar: v('lugar'), acontece: v('acontece'), muda: v('muda'), quem: fd.getAll('quem'), lembra: fd.getAll('lembra') };
+    const c = l.cenas.find(x => x.id === f.dataset.id);
+    if (c) Object.assign(c, dados); else l.cenas.push({ id: uid(), ...dados });
+  } else if (f.id === 'form-citacao') {
+    l.citacoes.push({ id: uid(), texto: fd.get('texto').toString().trim(), cap: v('cap'), pag: v('pag'), nota: v('nota') });
+    toast('Citação guardada');
+  } else if (f.id === 'form-diario') {
+    l.diario.push({ id: uid(), cap: v('cap'), pergunta: f.dataset.pergunta || '', resposta: fd.get('resposta').toString().trim() });
+    if (f.dataset.pergunta) UI.provocacao++;
+    UI.secao = 'diario';
+  }
+  salvar(); fecharModal(); render();
+});
+
+render();
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
