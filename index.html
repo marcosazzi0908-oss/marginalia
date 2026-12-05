@@ -199,6 +199,16 @@ input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb
 .fab:hover { transform: scale(1.05); }
 .grupo-filtro { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
 
+/* ── ditado em qualquer campo de texto ── */
+.com-voz { position: relative; display: block; }
+.com-voz textarea { padding-right: 46px; }
+.mic-campo { position: absolute; right: 7px; top: 7px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-2);
+  background: var(--paper); cursor: pointer; font-size: 1rem; line-height: 1; opacity: .7; padding: 0; }
+.mic-campo:hover { opacity: 1; border-color: var(--c-voz); }
+.mic-campo.ouvindo { background: #C62F2F; border-color: #C62F2F; opacity: 1; animation: pulsa 1.3s ease-in-out infinite; }
+.previa-ditado { display: block; font-size: .85rem; font-style: italic; color: var(--c-voz); }
+.previa-ditado:empty { display: none; }
+
 /* ── lendo agora (feito para o celular ao lado do livro) ── */
 .lendo { border: 2px solid var(--c-voz); background: color-mix(in srgb, var(--c-voz) 6%, var(--paper)); margin-bottom: 18px; }
 .passo-cap { display: flex; align-items: center; gap: 10px; }
@@ -1356,6 +1366,7 @@ async function iniciarGravacao() {
   REC.ditado = PODE_DITAR && ($('#opt-ditado')?.checked ?? true);
   REC.audio = PODE_GRAVAR && ($('#opt-audio')?.checked ?? true);
   if (!REC.ditado && !REC.audio) { status('<b>Marque ao menos uma opção</b> (virar texto ou guardar o áudio).'); return; }
+  if (DITADO.alvo) pararDitado(); // um microfone de cada vez
   REC.ativo = true; REC.chunks = []; REC.blob = null;
   $('#botao-rec')?.classList.add('gravando'); const b = $('#botao-rec'); if (b) b.textContent = '■';
   REC.inicio = Date.now();
@@ -1509,6 +1520,94 @@ document.addEventListener('change', e => {
     if (TELA.ligada) pedirTela(); else { TELA.trava?.release(); TELA.trava = null; }
   }
 });
+
+// ═══ DITADO EM QUALQUER CAMPO ═══
+// Todo <textarea> do app ganha um 🎙️ no canto: toque para ditar ali, toque de novo para parar.
+// O texto entra onde está o cursor e dispara 'input' (os campos que salvam sozinhos continuam salvando).
+// Usa a Web Speech API (Chrome, Edge, Android; precisa de internet). Sem ela (Firefox), os botões não aparecem.
+// Entra no build depois de impressoes.js (usa Reconhecedor, PODE_DITAR e REC de lá).
+
+const DITADO = { rec: null, alvo: null, botao: null, previa: null };
+
+function prepararDitado(raiz = document) {
+  if (!PODE_DITAR) return;
+  raiz.querySelectorAll('textarea:not([data-voz]):not(#imp-texto)').forEach(ta => {
+    ta.dataset.voz = '1';
+    const w = document.createElement('span');
+    w.className = 'com-voz';
+    if (ta.style.flex) { w.style.flex = ta.style.flex; ta.style.flex = ''; } // mantém o layout das linhas flexíveis
+    ta.parentNode.insertBefore(w, ta);
+    w.appendChild(ta);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mic-campo'; b.textContent = '🎙️';
+    b.title = 'Ditar neste campo'; b.setAttribute('aria-label', 'Ditar neste campo');
+    const p = document.createElement('span'); p.className = 'previa-ditado';
+    w.append(b, p);
+  });
+}
+new MutationObserver(() => prepararDitado()).observe(document.body, { childList: true, subtree: true });
+
+// Insere uma frase ditada na posição do cursor, com maiúscula e ponto quando fizer sentido
+function inserirNoCampo(ta, frase) {
+  frase = frase.trim(); if (!frase) return;
+  const ini = ta.selectionStart ?? ta.value.length, fim = ta.selectionEnd ?? ta.value.length;
+  const antes = ta.value.slice(0, ini), depois = ta.value.slice(fim);
+  const comecoDeFrase = !antes.trim() || /[.!?…:]\s*$/.test(antes);
+  if (comecoDeFrase) frase = frase.charAt(0).toUpperCase() + frase.slice(1);
+  if (!/[.!?…,;:]$/.test(frase)) frase += '.';
+  const sep = antes && !/\s$/.test(antes) ? ' ' : '';
+  ta.value = antes + sep + frase + (depois && !/^\s/.test(depois) ? ' ' : '') + depois;
+  const pos = (antes + sep + frase).length + 1;
+  ta.setSelectionRange(Math.min(pos, ta.value.length), Math.min(pos, ta.value.length));
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function pararDitado() {
+  const { rec, botao, previa } = DITADO;
+  DITADO.alvo = null; DITADO.rec = null;
+  try { rec?.stop(); } catch (e) {}
+  botao?.classList.remove('ouvindo');
+  if (previa) previa.textContent = '';
+}
+
+function iniciarDitadoNoCampo(ta, botao) {
+  if (REC.ativo) { toast('O gravador de impressões já está usando o microfone'); return; }
+  pararDitado();
+  const previa = botao.parentNode.querySelector('.previa-ditado');
+  const r = new Reconhecedor();
+  r.lang = 'pt-BR'; r.continuous = true; r.interimResults = true;
+  Object.assign(DITADO, { rec: r, alvo: ta, botao, previa });
+  botao.classList.add('ouvindo');
+  previa.textContent = 'ouvindo…';
+  r.onresult = e => {
+    let prov = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) inserirNoCampo(ta, e.results[i][0].transcript);
+      else prov += e.results[i][0].transcript;
+    }
+    previa.textContent = prov || 'ouvindo…';
+  };
+  r.onerror = e => {
+    if (e.error === 'no-speech' || e.error === 'aborted') return;
+    const msg = e.error === 'network' ? 'O ditado precisa de internet' : e.error === 'not-allowed' ? 'O microfone não foi permitido para este site' : e.error === 'audio-capture' ? 'Não achei um microfone livre' : 'O ditado parou (' + e.error + ')';
+    pararDitado(); toast(msg);
+  };
+  r.onend = () => {
+    // o navegador encerra sozinho depois de um silêncio: se o campo ainda está na tela e o botão ligado, continua
+    if (DITADO.rec === r && document.contains(ta)) { try { r.start(); } catch (e) { pararDitado(); } }
+    else if (DITADO.rec === r) pararDitado();
+  };
+  ta.focus();
+  try { r.start(); } catch (e) { pararDitado(); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.mic-campo');
+  if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const ta = b.parentNode.querySelector('textarea');
+  if (DITADO.alvo === ta) pararDitado(); else iniciarDitadoNoCampo(ta, b);
+}, true);
 
 // ═══ HIPÓTESES — previsões e suspeitas que o livro devolve depois ═══
 // Você anota "acho que…" + a pista que te fez pensar isso. Quando o capítulo atual passa do ponto marcado,
@@ -1733,6 +1832,7 @@ function render() {
   else if (UI.aba === 'impressoes') m.innerHTML = telaImpressoes();
   else m.innerHTML = telaConceitos();
   if (UI.aba === 'mesa' && UI.textoId) posRenderTexto();
+  if (DITADO.alvo && !document.contains(DITADO.alvo)) pararDitado(); // o campo que ouvia saiu da tela
   carregarAudios();
 }
 
@@ -2437,7 +2537,7 @@ function abrirModal(html) {
   $('#camada-modal').innerHTML = `<div class="veu" data-veu><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
   const f = $('#camada-modal input, #camada-modal textarea'); if (f && !f.value) f.focus();
 }
-function fecharModal() { if (REC.ativo) pararGravacao(); $('#camada-modal').innerHTML = ''; }
+function fecharModal() { if (REC.ativo) pararGravacao(); if (DITADO.alvo?.closest('#camada-modal')) pararDitado(); $('#camada-modal').innerHTML = ''; }
 
 function telaBackup() {
   abrirModal(`
