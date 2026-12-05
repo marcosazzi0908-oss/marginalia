@@ -22,13 +22,15 @@
   --bg: #F4EFE6; --paper: #FFFDF8; --paper-2: #FAF5EC; --ink: #231F1A; --muted: #6B6258; --line: #E2D9CA; --line-2: #D2C6B3;
   --accent: #8A3B2E; --accent-soft: #F3E2DC; --accent-ink: #FFFFFF; --ok: #2F6B3A; --sel: #FFE7A3; --shadow: 0 10px 30px rgba(60, 40, 20, .12);
   --c-som: #C0552B; --c-figura: #7A4BC2; --c-sintaxe: #2D6FB5; --c-campo: #3C8A4E; --c-tensao: #B8860B; --c-voz: #B83B7A;
+  --c-estrutura: #1F7A6E; --c-generos: #8A5A2B; --c-arquetipos: #5B4FA8;
   --f-titulo: "Fraunces", Georgia, serif; --f-texto: "Literata", Georgia, "Times New Roman", serif; --f-ui: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
   --r: 14px; color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root {
   --bg: #17140F; --paper: #211D17; --paper-2: #1B1813; --ink: #EDE5D8; --muted: #A99D8C; --line: #3A332A; --line-2: #4A4236;
   --accent: #E09A7F; --accent-soft: #3B2721; --accent-ink: #1B110D; --ok: #8CCB97; --sel: #5A4A16; --shadow: 0 10px 30px rgba(0, 0, 0, .45);
-  --c-som: #F08A5D; --c-figura: #B696F2; --c-sintaxe: #74A8E8; --c-campo: #7CC98D; --c-tensao: #E6BE4A; --c-voz: #EE82B8; color-scheme: dark; } }
+  --c-som: #F08A5D; --c-figura: #B696F2; --c-sintaxe: #74A8E8; --c-campo: #7CC98D; --c-tensao: #E6BE4A; --c-voz: #EE82B8;
+  --c-estrutura: #5CC7B5; --c-generos: #D9A066; --c-arquetipos: #A99BF0; color-scheme: dark; } }
 
 * { box-sizing: border-box; }
 html, body { background: var(--bg); color: var(--ink); }
@@ -195,7 +197,45 @@ input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb
 .fab { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: 60px; height: 60px; border-radius: 50%; border: 0;
   background: var(--accent); color: var(--accent-ink); font-size: 1.6rem; cursor: pointer; box-shadow: var(--shadow); }
 .fab:hover { transform: scale(1.05); }
-@media (max-width: 640px) { .abas button { padding: 8px 10px; font-size: .9rem; } .marca small { display: none; } }
+.grupo-filtro { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+
+/* ── lendo agora (feito para o celular ao lado do livro) ── */
+.lendo { border: 2px solid var(--c-voz); background: color-mix(in srgb, var(--c-voz) 6%, var(--paper)); margin-bottom: 18px; }
+.passo-cap { display: flex; align-items: center; gap: 10px; }
+.passo-cap button { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--paper); font-size: 1.4rem; font-weight: 700; cursor: pointer; }
+.passo-cap .n { font: 650 1.6rem var(--f-titulo); min-width: 2.2em; text-align: center; }
+.btn-falar { width: 100%; border: 0; border-radius: 16px; padding: 18px; font: 700 1.2rem var(--f-ui); background: #C62F2F; color: #fff; cursor: pointer; box-shadow: 0 6px 18px rgba(198, 47, 47, .3); }
+
+/* ── celular ── */
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .top { backdrop-filter: none; background: var(--bg); } /* o filtro prenderia a barra fixa dentro do cabeçalho */
+  .top-in { padding: 8px 14px; }
+  .marca { font-size: 1.3rem; } .marca small { display: none; }
+  /* abas viram barra fixa embaixo, ao alcance do polegar */
+  .abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; border-radius: 0; border: 0; border-top: 1px solid var(--line);
+    background: var(--paper); padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); justify-content: space-around; }
+  .abas button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 12px; font-size: .74rem; }
+  .abas button .ic { font-size: 1.3rem; line-height: 1.1; }
+  .abas button[aria-current="true"] { box-shadow: none; background: var(--accent-soft); color: var(--accent); }
+  main { padding: 14px 12px 150px; }
+  .fab { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); right: 14px; width: 56px; height: 56px; }
+  h2 { font-size: 1.3rem; }
+  .card { padding: 14px; }
+  .folha { padding: 18px 14px 22px; }
+  .texto { font-size: 1.08rem; } .texto.limpo { font-size: 1.12rem; }
+  .verso { grid-template-columns: 1.7em 1fr; }
+  .etapas { margin: 10px 0 12px; }
+  .etapas button { min-width: 0; padding: 7px 8px; }
+  .etapas button b { font-size: .9rem; white-space: nowrap; } .etapas button span { display: none; }
+  .cmp { display: block; overflow-x: auto; }
+  .contagem { grid-template-columns: 1.6em 1fr 56px; }
+  .grade { grid-template-columns: 1fr; }
+  .veu { padding: 0; }
+  .modal { border-radius: 18px 18px 0 0; max-height: 94vh; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .botao-rec { width: 76px; height: 76px; }
+  .mesa.investigar .folha { top: 54px; max-height: 44vh; }
+}
 
 /* ── folha (modal) ── */
 .veu { position: fixed; inset: 0; background: rgba(20, 14, 8, .45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
@@ -208,10 +248,10 @@ input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb
 <header class="top"><div class="top-in">
   <div class="marca">Marginália <small>caderno de leitura atenta</small></div>
   <nav class="abas" id="abas">
-    <button data-aba="mesa">🔍 Mesa</button>
-    <button data-aba="caderno">📚 Caderno</button>
-    <button data-aba="impressoes">🎙️ Impressões</button>
-    <button data-aba="conceitos">📘 Conceitos</button>
+    <button data-aba="mesa"><span class="ic">🔍</span> <span class="tx">Mesa</span></button>
+    <button data-aba="caderno"><span class="ic">📚</span> <span class="tx">Caderno</span></button>
+    <button data-aba="impressoes"><span class="ic">🎙️</span> <span class="tx">Impressões</span></button>
+    <button data-aba="conceitos"><span class="ic">📘</span> <span class="tx">Conceitos</span></button>
   </nav>
   <button class="icone" id="btn-backup" title="Cópia de segurança">⚙️</button>
 </div></header>
@@ -738,6 +778,281 @@ const ROTULOS = {
   voz: ['quem fala', 'a quem fala', 'mudança de voz', 'julgamento'],
 };
 
+// ═══ CONCEITOS DE CONSTRUÇÃO DE HISTÓRIA ═══
+// Três grupos novos na aba Conceitos: estrutura narrativa, tipos de narrativa (gêneros) e arquétipos/personagens.
+// Mesma regra da outra lista: exemplos de obras conhecidas, descritas (não citadas), e "como perceber" em forma de pergunta.
+// Entra no build DEPOIS de conceitos.js (estende CAMADAS e CONCEITOS).
+
+Object.assign(CAMADAS, {
+  estrutura:  { nome: 'Estrutura da história', cor: 'var(--c-estrutura)',  emoji: '🏗️' },
+  generos:    { nome: 'Tipos de narrativa',    cor: 'var(--c-generos)',    emoji: '📚' },
+  arquetipos: { nome: 'Arquétipos e personagens', cor: 'var(--c-arquetipos)', emoji: '🎭' },
+});
+
+// Ordem dos filtros na aba Conceitos, em dois grupos
+const GRUPOS_CONCEITOS = [
+  { nome: 'Leitura atenta', camadas: ['som', 'figura', 'sintaxe', 'campo', 'tensao', 'voz'] },
+  { nome: 'Construção de história', camadas: ['estrutura', 'generos', 'arquetipos'] },
+];
+
+CONCEITOS.push(
+  // ── ESTRUTURA DA HISTÓRIA ──
+  { id: 'fabula-trama', termo: 'História × enredo (fábula e trama)', camada: 'estrutura',
+    def: 'A história é o que aconteceu, na ordem do tempo. O enredo (a trama) é a ordem e o modo em que o texto escolhe contar. A distância entre os dois é onde o autor trabalha.',
+    exemplo: '"Memórias póstumas de Brás Cubas" começa pela morte e pelo enterro do narrador — e só depois volta ao nascimento.', fonte: 'Machado de Assis',
+    como: 'Reconte a história em ordem cronológica. Agora compare com a ordem do livro: o que foi adiado, antecipado ou escondido?',
+    rel: ['analepse', 'in-medias-res', 'cena-sumario'] },
+  { id: 'tres-atos', termo: 'Estrutura em três atos', camada: 'estrutura',
+    def: 'Apresentação (o mundo e o problema), confronto (a luta, que piora) e resolução. Cada passagem de ato é marcada por um ponto de virada.',
+    exemplo: 'Chapeuzinho Vermelho: sai de casa com a cesta (1) · o lobo engana e chega antes (2) · o caçador abre a barriga do lobo (3).', fonte: 'conto popular',
+    como: 'Onde termina a "apresentação"? Qual acontecimento obriga a história a andar? Onde já não dá para voltar atrás?',
+    rel: ['ponto-de-virada', 'climax', 'freytag'] },
+  { id: 'freytag', termo: 'Pirâmide de Freytag', camada: 'estrutura',
+    def: 'Modelo em cinco partes, pensado para a tragédia: exposição, ação ascendente, clímax, ação descendente e desfecho. A tensão sobe até o topo e depois desce.',
+    exemplo: 'Desenhe a "temperatura" de um conto capítulo a capítulo: é uma montanha, uma escada, uma onda, uma reta?', fonte: 'Gustav Freytag (1863)',
+    como: 'Marque o momento de maior tensão. Ele fica no meio, perto do fim, ou não existe?',
+    rel: ['tres-atos', 'climax', 'tragedia'] },
+  { id: 'jornada-heroi', termo: 'Jornada do herói (monomito)', camada: 'estrutura',
+    def: 'Padrão que Joseph Campbell viu em mitos de muitas culturas: o herói é chamado, hesita, recebe ajuda, atravessa um limiar, enfrenta provas e uma grande provação, e volta transformado, trazendo algo para os seus. Christopher Vogler o organizou em 12 etapas.',
+    exemplo: 'A "Odisseia": Ulisses deixa Troia, passa por provas (o ciclope, as sereias, a descida ao mundo dos mortos) e volta a Ítaca, mas já não é o mesmo.', fonte: 'Homero',
+    como: 'É um mapa, não uma regra: procure as etapas que o livro segue — e, mais interessante, as que ele pula ou inverte.',
+    rel: ['heroi', 'mentor', 'guardiao', 'arauto', 'arco-personagem'] },
+  { id: 'conflito', termo: 'Conflito', camada: 'estrutura',
+    def: 'O motor da narrativa: alguém quer algo e alguma coisa impede. Pode ser contra outra pessoa, contra a sociedade, contra a natureza, contra o destino ou contra si mesmo.',
+    exemplo: 'Em "Vidas secas", Fabiano enfrenta a seca (natureza), o soldado amarelo e o patrão (sociedade) e a própria dificuldade de falar (si mesmo).', fonte: 'Graciliano Ramos',
+    como: 'Complete: "X quer ___, mas ___". Se houver mais de um "mas", qual deles é o central?',
+    rel: ['arco-personagem', 'tres-atos'] },
+  { id: 'arco-personagem', termo: 'Arco do personagem', camada: 'estrutura',
+    def: 'A mudança interna de um personagem ao longo da história. Pode ser positivo (cresce), negativo (cai) ou plano (ele não muda; quem muda é o mundo ao redor dele).',
+    exemplo: 'Ebenezer Scrooge, em "Um conto de Natal", vai da avareza à generosidade em uma única noite: um arco positivo e explícito.', fonte: 'Charles Dickens',
+    como: 'Compare o personagem na primeira e na última cena em que aparece. O que ele sabe, quer ou teme de diferente?',
+    rel: ['conflito', 'plana-redonda', 'heroi'] },
+  { id: 'ponto-de-virada', termo: 'Incidente incitante e ponto de virada', camada: 'estrutura',
+    def: 'O incidente incitante tira a vida do personagem do equilíbrio e põe a história em movimento. Os pontos de virada mudam a direção dela depois.',
+    exemplo: '"A metamorfose" coloca o incidente na primeira frase: Gregor Samsa acorda transformado num inseto.', fonte: 'Franz Kafka',
+    como: 'Que acontecimento, se fosse retirado, faria a história não existir?',
+    rel: ['tres-atos', 'climax', 'in-medias-res'] },
+  { id: 'climax', termo: 'Clímax e anticlímax', camada: 'estrutura',
+    def: 'Clímax: o ponto de maior tensão, quando o conflito central se decide. Anticlímax: quando a expectativa construída se desfaz num desfecho menor — às vezes de propósito, para frustrar ou ironizar.',
+    exemplo: 'Uma história que promete um duelo final e termina com os rivais desistindo por cansaço usa o anticlímax como sentido.', fonte: 'exemplo do app',
+    como: 'Onde o livro "segura a respiração"? O desfecho entrega o que a tensão prometia?',
+    rel: ['freytag', 'ponto-de-virada', 'final-aberto'] },
+  { id: 'in-medias-res', termo: 'In medias res', camada: 'estrutura',
+    def: 'Começar no meio da ação, e contar o que veio antes depois. Prende o leitor pela pergunta "como chegamos aqui?".',
+    exemplo: 'A "Odisseia" começa com Ulisses já retido na ilha de Calipso; boa parte das aventuras anteriores é contada por ele mesmo, mais tarde.', fonte: 'Homero',
+    como: 'A primeira cena é o começo da história ou um momento do meio? O que o livro te obriga a reconstruir?',
+    rel: ['fabula-trama', 'analepse'] },
+  { id: 'analepse', termo: 'Analepse e prolepse (flashback e antecipação)', camada: 'estrutura',
+    def: 'Analepse: a narrativa volta ao passado. Prolepse: salta para o futuro, revelando algo antes da hora. A prolepse troca a pergunta "o que vai acontecer?" por "como isso aconteceu?".',
+    exemplo: '"Crônica de uma morte anunciada" diz na primeira frase que Santiago Nasar vai ser morto — e o livro inteiro é sobre como ninguém impediu.', fonte: 'Gabriel García Márquez',
+    como: 'Marque as mudanças de tempo verbal e as datas. Quando o livro antecipa o futuro, que tipo de suspense sobra?',
+    rel: ['fabula-trama', 'prenuncio', 'in-medias-res'] },
+  { id: 'prenuncio', termo: 'Prenúncio e a "arma de Tchekhov"', camada: 'estrutura',
+    def: 'Prenúncio: pistas discretas do que virá. Tchekhov dizia que, se há uma espingarda na parede no primeiro ato, ela precisa disparar até o fim — todo detalhe destacado promete uma consequência.',
+    exemplo: 'Um objeto descrito com cuidado demais no capítulo 1 (uma chave, um frasco, uma carta não aberta) costuma voltar.', fonte: 'Anton Tchekhov (princípio atribuído)',
+    como: 'Anote os detalhes que "sobram" na cena. Eles voltam? Use a aba 🔮 Hipóteses para apostar.',
+    rel: ['analepse', 'macguffin', 'motivo'] },
+  { id: 'gancho', termo: 'Gancho (cliffhanger)', camada: 'estrutura',
+    def: 'Interromper a narrativa num momento de suspense, para obrigar o leitor a continuar.',
+    exemplo: 'Nas "Mil e uma noites", Sherazade interrompe a história ao amanhecer, e o rei adia a execução dela para ouvir o resto.', fonte: 'tradição árabe e persa',
+    como: 'Como terminam os capítulos? Em pergunta, em revelação, em calma? O que isso faz com o seu ritmo de leitura?',
+    rel: ['narrativa-moldura', 'cena-sumario'] },
+  { id: 'cena-sumario', termo: 'Cena, sumário, pausa e elipse (ritmo)', camada: 'estrutura',
+    def: 'Cena: o tempo do texto se aproxima do tempo da ação (diálogos, detalhes). Sumário: anos em uma frase. Pausa: a ação para e se descreve. Elipse: um salto, um tempo que não é contado.',
+    exemplo: '"Passaram-se dez anos." (elipse) × três páginas sobre um único jantar (cena).', fonte: 'categorias de Gérard Genette',
+    como: 'Onde o livro desacelera? O que ele considera digno de cena — e o que resume ou pula?',
+    rel: ['fabula-trama', 'elipse'] },
+  { id: 'narrativa-moldura', termo: 'Narrativa em moldura e mise en abyme', camada: 'estrutura',
+    def: 'Moldura: uma história que contém outras (alguém conta histórias dentro da história). Mise en abyme: uma obra dentro da obra, que espelha o todo.',
+    exemplo: 'Em "Hamlet", o príncipe encena uma peça que reproduz o assassinato do pai, para observar a reação do rei.', fonte: 'William Shakespeare',
+    como: 'Há alguém contando uma história dentro do livro? Ela comenta, repete ou contradiz a história principal?',
+    rel: ['gancho', 'metaficcao'] },
+  { id: 'deus-ex-machina', termo: 'Deus ex machina', camada: 'estrutura',
+    def: 'Solução que cai de fora, de repente, sem ter sido preparada pela história. Vem do teatro grego, em que um deus descia por uma máquina para resolver a trama.',
+    exemplo: 'O herói está perdido e, sem aviso, um parente rico desconhecido aparece com a herança que resolve tudo.', fonte: 'exemplo do app',
+    como: 'A solução nasce das escolhas dos personagens ou chega de fora? Se chega de fora, é descuido ou ironia?',
+    rel: ['climax', 'prenuncio'] },
+  { id: 'macguffin', termo: 'MacGuffin', camada: 'estrutura',
+    def: 'Objeto que todos perseguem e que move a trama, mas que importa pouco em si: o que importa é o que as pessoas fazem por ele. O termo é de Alfred Hitchcock.',
+    exemplo: 'A estatueta de "O falcão maltês": todos matam e mentem por ela, e o livro é sobre essas pessoas, não sobre o falcão.', fonte: 'Dashiell Hammett',
+    como: 'Se trocasse o objeto disputado por outro, a história mudaria? Se não, é um MacGuffin.',
+    rel: ['prenuncio', 'motivo'] },
+  { id: 'final-aberto', termo: 'Final aberto e final fechado', camada: 'estrutura',
+    def: 'Fechado: os conflitos se resolvem. Aberto: o livro termina sem decidir, e devolve a pergunta ao leitor.',
+    exemplo: 'Ao fim de "Dom Casmurro", o leitor continua sem saber se houve traição.', fonte: 'Machado de Assis',
+    como: 'Que pergunta o livro deixa? Ela é um defeito ou é o assunto do livro?',
+    rel: ['ambiguidade', 'climax'] },
+  { id: 'epifania', termo: 'Epifania', camada: 'estrutura',
+    def: 'Revelação súbita, provocada por um fato banal, que muda a forma como o personagem vê a própria vida. James Joyce usou o termo para contos que culminam nesse momento.',
+    exemplo: 'No conto "Amor", Ana vê de dentro do bonde um cego mascando chiclete, e a vida que ela tinha arrumado começa a se desfazer.', fonte: 'Clarice Lispector, "Laços de família"',
+    como: 'Há um momento pequeno em que "algo se abre" para o personagem? O que acontece de fato, e o que muda por dentro?',
+    rel: ['arco-personagem', 'fluxo-consciencia'] },
+
+  // ── TIPOS DE NARRATIVA ──
+  { id: 'romance-genero', termo: 'Romance', camada: 'generos',
+    def: 'Narrativa longa em prosa, com vários personagens, núcleos e tempo extenso. Cabe nele um mundo inteiro, e por isso pode abrigar quase todos os outros gêneros.',
+    exemplo: '"Grande sertão: veredas" é o monólogo de Riobaldo para um ouvinte que nunca fala, ao longo de mais de 500 páginas.', fonte: 'João Guimarães Rosa',
+    como: 'Quantos núcleos de personagens há? A história é de uma pessoa, de uma família, de uma época?',
+    rel: ['conto', 'novela'] },
+  { id: 'conto', termo: 'Conto', camada: 'generos',
+    def: 'Narrativa curta, construída para um efeito único (Edgar Allan Poe). Julio Cortázar dizia que o romance vence o leitor por pontos e o conto vence por nocaute.',
+    exemplo: '"A cartomante": em poucas páginas, tudo converge para a última cena.', fonte: 'Machado de Assis',
+    como: 'Qual é o efeito final? Volte ao começo: que detalhes já preparavam esse golpe?',
+    rel: ['romance-genero', 'epifania', 'cronica'] },
+  { id: 'novela', termo: 'Novela', camada: 'generos',
+    def: 'Narrativa intermediária entre o conto e o romance: um núcleo principal, desenvolvido com mais fôlego que o conto.',
+    exemplo: '"O alienista": a história de Simão Bacamarte e da Casa Verde, sem os vários núcleos de um romance.', fonte: 'Machado de Assis',
+    como: 'A história tem um só fio principal? Se tivesse metade do tamanho, perderia o quê?',
+    rel: ['conto', 'romance-genero'] },
+  { id: 'cronica', termo: 'Crônica', camada: 'generos',
+    def: 'Texto curto nascido no jornal, sobre o cotidiano, em tom de conversa. Mistura observação, humor e lirismo. No Brasil virou gênero literário próprio.',
+    exemplo: 'Rubem Braga fazia crônicas inteiras a partir de quase nada: um passarinho, uma tarde, uma lembrança.', fonte: 'Rubem Braga',
+    como: 'De que fato pequeno o texto parte? Para onde ele vai depois?',
+    rel: ['conto'] },
+  { id: 'fabula-apologo', termo: 'Fábula, apólogo e parábola', camada: 'generos',
+    def: 'Fábula: animais que agem como gente, com uma moral. Apólogo: o mesmo com objetos. Parábola: pessoas comuns numa história de sentido moral ou religioso, que pede interpretação.',
+    exemplo: 'Em "Um apólogo", a agulha e a linha discutem qual das duas é mais importante para o vestido.', fonte: 'Machado de Assis',
+    como: 'Se a moral não for dita, qual seria? O texto confirma uma moral comum ou ironiza com ela?',
+    rel: ['personificacao', 'mito-epopeia'] },
+  { id: 'mito-epopeia', termo: 'Mito e epopeia', camada: 'generos',
+    def: 'Mito: narrativa de origem, que explica o mundo por meio de deuses e heróis. Epopeia: longo poema narrativo sobre os feitos heroicos de um povo.',
+    exemplo: '"Os Lusíadas" canta a viagem de Vasco da Gama como a epopeia do povo português.', fonte: 'Luís de Camões',
+    como: 'Quem é o verdadeiro herói: uma pessoa ou um povo? O que o texto quer fundar ou explicar?',
+    rel: ['jornada-heroi', 'heroi'] },
+  { id: 'tragedia', termo: 'Tragédia e comédia', camada: 'generos',
+    def: 'Tragédia (Aristóteles): a queda de alguém por um erro ou falha (a hamartia), que provoca no público terror e piedade, e com eles a catarse. Comédia: personagens comuns, desordem que termina em reconciliação, riso que critica.',
+    exemplo: 'Édipo foge da profecia de que mataria o pai e casaria com a mãe, e é justamente fugindo que a cumpre.', fonte: 'Sófocles, "Édipo rei"',
+    como: 'A queda vem de fora (destino) ou de dentro (escolha, caráter)? O que o texto quer que o leitor sinta no fim?',
+    rel: ['freytag', 'ironia'] },
+  { id: 'bildungsroman', termo: 'Romance de formação', camada: 'generos',
+    def: 'Acompanha a formação de um jovem (educação, desilusões, entrada no mundo adulto). Também chamado de Bildungsroman.',
+    exemplo: '"O Ateneu" narra a passagem de Sérgio por um internato, entre a ingenuidade e a desilusão.', fonte: 'Raul Pompeia',
+    como: 'Quem o protagonista era no começo e quem é no fim? A formação dá certo, ou o livro critica a ideia de "formar-se"?',
+    rel: ['arco-personagem', 'puer'] },
+  { id: 'epistolar', termo: 'Romance epistolar e de documentos', camada: 'generos',
+    def: 'Narrado por cartas, diários, bilhetes ou recortes. Não há narrador acima de todos: o leitor monta a verdade comparando as vozes.',
+    exemplo: '"Drácula" é feito de diários, cartas, telegramas e recortes de jornal escritos por vários personagens.', fonte: 'Bram Stoker',
+    como: 'Quem escreve cada documento, e para quem? O que um sabe que o outro não sabe?',
+    rel: ['narrador', 'narrador-nao-confiavel'] },
+  { id: 'picaresco', termo: 'Picaresco e romance de malandragem', camada: 'generos',
+    def: 'Narrativa de um anti-herói pobre e esperto, que sobrevive de trapaças e passa por vários patrões ou lugares. Uma sequência de episódios que retrata a sociedade de baixo para cima.',
+    exemplo: 'Leonardo, de "Memórias de um sargento de milícias", vive entre a malandragem e a ordem no Rio de Janeiro do tempo do rei.', fonte: 'Manuel Antônio de Almeida',
+    como: 'Os episódios formam um arco ou só se acumulam? Que retrato da sociedade sai das trapaças?',
+    rel: ['anti-heroi', 'trickster'] },
+  { id: 'realismo-magico', termo: 'Realismo mágico e fantástico', camada: 'generos',
+    def: 'Realismo mágico: o extraordinário é narrado como algo normal, sem espanto. Fantástico (segundo Todorov): o leitor hesita entre uma explicação natural e uma sobrenatural, e o texto não decide.',
+    exemplo: 'Em "Cem anos de solidão", Remédios, a Bela, sobe aos céus enquanto dobra lençóis no quintal, e a família quase não se espanta.', fonte: 'Gabriel García Márquez',
+    como: 'Como os personagens reagem ao estranho? Se ninguém se espanta, é realismo mágico; se você fica em dúvida, é fantástico.',
+    rel: ['ambiguidade'] },
+  { id: 'distopia', termo: 'Utopia e distopia', camada: 'generos',
+    def: 'Utopia: uma sociedade ideal imaginada. Distopia: uma sociedade opressiva que exagera tendências do presente para criticá-las.',
+    exemplo: 'Em "1984", o Estado vigia tudo e reescreve o passado; o livro amplia a propaganda e a vigilância da época em que foi escrito.', fonte: 'George Orwell',
+    como: 'Que traço do mundo real o livro exagera? Quem se beneficia da ordem desse mundo?',
+    rel: ['conflito'] },
+  { id: 'fluxo-consciencia', termo: 'Fluxo de consciência', camada: 'generos',
+    def: 'Técnica que reproduz o fluxo dos pensamentos, com associações, saltos, memórias e sensações, muitas vezes sem a ordem lógica nem a pontuação habituais.',
+    exemplo: '"Mrs. Dalloway" acompanha um único dia em Londres por dentro das cabeças de vários personagens.', fonte: 'Virginia Woolf',
+    como: 'O que puxa o pensamento de um assunto para outro: uma palavra, um som, um objeto? Onde está a ação, fora ou dentro?',
+    rel: ['discurso-indireto-livre', 'epifania'] },
+  { id: 'metaficcao', termo: 'Metaficção', camada: 'generos',
+    def: 'A ficção que mostra que é ficção: o narrador comenta o próprio livro, conversa com o leitor ou os personagens sabem que estão numa história.',
+    exemplo: 'Na segunda parte do "Dom Quixote", os personagens já leram a primeira parte e reconhecem o cavaleiro.', fonte: 'Miguel de Cervantes',
+    como: 'O narrador fala de como está escrevendo? Por que lembrar o leitor de que aquilo é um livro?',
+    rel: ['narrativa-moldura', 'narrador'] },
+  { id: 'policial', termo: 'Narrativa policial (de enigma)', camada: 'generos',
+    def: 'Organizada em torno de um mistério e da sua investigação. São duas histórias: a do crime (escondida) e a da investigação (a que se conta).',
+    exemplo: '"Os assassinatos da rua Morgue" cria o detetive Dupin, modelo de todos os que vieram depois.', fonte: 'Edgar Allan Poe',
+    como: 'Que pistas o texto oferece ao leitor? Ele joga limpo, ou esconde algo que só o detetive vê?',
+    rel: ['prenuncio', 'fabula-trama'] },
+
+  // ── ARQUÉTIPOS E PERSONAGENS ──
+  { id: 'arquetipo', termo: 'Arquétipo', camada: 'arquetipos',
+    def: 'Para Jung, imagens e padrões de experiência que se repetem em mitos, sonhos e histórias de todas as culturas. Na teoria literária, uma função ou figura que reaparece através das obras. Um arquétipo é uma forma vazia, que cada obra preenche à sua maneira.',
+    exemplo: 'O sábio que orienta, a mãe que nutre (ou devora), o duplo sombrio: aparecem da "Odisseia" aos contos de fada.', fonte: 'C. G. Jung · Joseph Campbell',
+    como: 'Não pare em "é o mentor". Pergunte: onde este personagem foge do arquétipo? É aí que a obra fica original.',
+    rel: ['jornada-heroi', 'personagem-tipo', 'sombra'] },
+  { id: 'heroi', termo: 'Herói', camada: 'arquetipos',
+    def: 'A figura que deixa o mundo conhecido, enfrenta provas e volta transformada. O sentido grego é o de quem se sacrifica ou ultrapassa limites — não necessariamente o de quem é "bom".',
+    exemplo: 'Ulisses vence mais pela astúcia do que pela força: é um herói da inteligência.', fonte: 'Homero, "Odisseia"',
+    como: 'Qual é a virtude central do herói (força, astúcia, fé, paciência)? E a falha que o põe em risco?',
+    rel: ['jornada-heroi', 'anti-heroi', 'sombra'] },
+  { id: 'anti-heroi', termo: 'Anti-herói', camada: 'arquetipos',
+    def: 'Protagonista sem as virtudes do herói: mesquinho, covarde, preguiçoso ou amoral. Ainda assim (ou por isso), é ele que nos guia pela história.',
+    exemplo: 'Macunaíma, "o herói sem nenhum caráter", é preguiçoso, mentiroso e muda de forma o tempo todo.', fonte: 'Mário de Andrade',
+    como: 'Por que você continua acompanhando esse personagem? O que o livro critica através dele?',
+    rel: ['heroi', 'trickster', 'picaresco'] },
+  { id: 'mentor', termo: 'Mentor (o velho sábio)', camada: 'arquetipos',
+    def: 'Orienta, dá um dom ou um conselho e prepara o herói para a travessia. Em Jung, o "velho sábio" representa sentido e orientação. Muitas vezes o mentor sai de cena (morre, parte) para que o herói ande sozinho.',
+    exemplo: 'Merlin, nas lendas arturianas, educa Artur e prepara o caminho para o reinado dele.', fonte: 'ciclo arturiano',
+    como: 'O que exatamente o mentor dá? Ele é confiável? O que acontece quando ele falta?',
+    rel: ['heroi', 'jornada-heroi', 'grande-mae'] },
+  { id: 'arauto', termo: 'Arauto', camada: 'arquetipos',
+    def: 'Personagem ou acontecimento que traz o chamado à aventura: anuncia que algo mudou e que o herói não pode ficar onde está.',
+    exemplo: 'Em "Hamlet", o fantasma do pai revela o assassinato e exige vingança, e a peça começa a andar.', fonte: 'William Shakespeare',
+    como: 'Quem ou o quê põe a história em movimento? O herói aceita o chamado de primeira, ou o recusa?',
+    rel: ['ponto-de-virada', 'jornada-heroi'] },
+  { id: 'guardiao', termo: 'Guardião do limiar', camada: 'arquetipos',
+    def: 'Quem bloqueia a passagem para o novo mundo e testa se o herói está pronto. Muitas vezes não é vencido, e sim decifrado ou convencido.',
+    exemplo: 'A Esfinge barra a entrada de Tebas com um enigma, e Édipo passa por ela respondendo.', fonte: 'mito grego',
+    como: 'Que obstáculo marca a entrada num mundo novo? Como o herói passa por ele: força, astúcia, humildade?',
+    rel: ['jornada-heroi', 'heroi'] },
+  { id: 'camaleao', termo: 'Camaleão (o que muda de forma)', camada: 'arquetipos',
+    def: 'Personagem cuja lealdade ou identidade o herói (e o leitor) não consegue fixar. Gera dúvida e tensão: aliado ou ameaça?',
+    exemplo: 'Capitu, vista pelos olhos de Bento, oscila o livro inteiro entre a menina amada e a possível traidora.', fonte: 'Machado de Assis, "Dom Casmurro"',
+    como: 'A ambiguidade está no personagem ou no olhar de quem o descreve?',
+    rel: ['narrador-nao-confiavel', 'anima'] },
+  { id: 'sombra', termo: 'Sombra', camada: 'arquetipos',
+    def: 'Em Jung, o lado de si mesmo que a pessoa não reconhece e projeta nos outros. Na narrativa, o antagonista que espelha o herói, encarnando o que ele recusa em si.',
+    exemplo: 'Mr. Hyde é a parte de Dr. Jekyll liberada de todo freio; os dois são a mesma pessoa.', fonte: 'R. L. Stevenson, "O médico e o monstro"',
+    como: 'O vilão e o herói se parecem em quê? O que o herói precisaria admitir sobre si mesmo para vencê-lo?',
+    rel: ['duplo', 'heroi', 'persona'] },
+  { id: 'trickster', termo: 'Trickster (pícaro, embusteiro)', camada: 'arquetipos',
+    def: 'Figura esperta, irreverente e ambígua, que quebra regras, engana os poderosos e provoca mudanças pelo caos. Pode ser herói, vilão ou bufão.',
+    exemplo: 'Pedro Malasartes, do folclore, engana fazendeiros ricos e sempre sai ganhando.', fonte: 'folclore luso-brasileiro',
+    como: 'Que regra o trickster quebra? O riso dele expõe o quê sobre os outros personagens?',
+    rel: ['anti-heroi', 'picaresco'] },
+  { id: 'aliado', termo: 'Aliado e personagem-espelho', camada: 'arquetipos',
+    def: 'Companheiro do herói que o ajuda e, muitas vezes, funciona como contraste: o leitor vê melhor o herói comparando-o com quem caminha ao lado.',
+    exemplo: 'Sancho Pança é prático, terreno e faminto; Dom Quixote é idealista e delirante. Cada um ilumina o outro.', fonte: 'Miguel de Cervantes, "Dom Quixote"',
+    como: 'O que o aliado tem que o protagonista não tem? Ao longo do livro, eles trocam traços entre si?',
+    rel: ['heroi', 'duplo'] },
+  { id: 'grande-mae', termo: 'Grande Mãe', camada: 'arquetipos',
+    def: 'Arquétipo junguiano da origem, do cuidado e da fertilidade, com um lado sombrio: a mãe que prende, sufoca ou devora.',
+    exemplo: 'Úrsula Iguarán sustenta a casa e a família Buendía por mais de cem anos.', fonte: 'Gabriel García Márquez, "Cem anos de solidão"',
+    como: 'A figura materna do livro protege, prende ou as duas coisas? Quem consegue sair da casa dela?',
+    rel: ['mentor', 'anima'] },
+  { id: 'anima', termo: 'Anima e animus', camada: 'arquetipos',
+    def: 'Em Jung, a imagem interior do outro sexo (anima no homem, animus na mulher), que medeia o contato com o inconsciente. Na literatura, aparece como a figura idealizada que guia, inspira ou desorienta.',
+    exemplo: 'Beatriz guia Dante pelo Paraíso, na "Divina comédia".', fonte: 'Dante Alighieri',
+    como: 'Esse personagem é visto como uma pessoa ou como um ideal? O que o protagonista projeta nele?',
+    rel: ['camaleao', 'grande-mae', 'persona'] },
+  { id: 'persona', termo: 'Persona', camada: 'arquetipos',
+    def: 'Em Jung, a máscara social, o papel que a pessoa apresenta aos outros. Na narrativa, o conflito entre o papel e o que existe por trás dele.',
+    exemplo: 'No conto "O espelho", Jacobina só consegue ver a própria imagem no espelho quando veste a farda de alferes.', fonte: 'Machado de Assis',
+    como: 'Que papel o personagem representa em público? Em que cena a máscara cai, ou ele deixa de saber quem é sem ela?',
+    rel: ['sombra', 'anima'] },
+  { id: 'duplo', termo: 'O duplo (Doppelgänger)', camada: 'arquetipos',
+    def: 'Um outro que é o mesmo: sósia, gêmeo, reflexo, retrato. Encarna a divisão do eu, muitas vezes como perseguição ou culpa.',
+    exemplo: 'Em "William Wilson", o narrador é perseguido por um homônimo idêntico que sempre aparece para impedir as suas trapaças.', fonte: 'Edgar Allan Poe',
+    como: 'O duplo aparece em que momentos? O que ele impede, revela ou cobra?',
+    rel: ['sombra', 'persona'] },
+  { id: 'puer', termo: 'Puer aeternus (o eterno menino)', camada: 'arquetipos',
+    def: 'Arquétipo da criança eterna: espontaneidade, encanto e frescor de olhar, mas também recusa em crescer e em se comprometer com o mundo adulto.',
+    exemplo: '"O pequeno príncipe" olha o mundo adulto com estranheza e acha absurdas as preocupações "sérias" das pessoas grandes.', fonte: 'Antoine de Saint-Exupéry',
+    como: 'O olhar infantil no livro é sabedoria, fuga, ou as duas coisas?',
+    rel: ['bildungsroman', 'mentor'] },
+  { id: 'plana-redonda', termo: 'Personagem plana e redonda', camada: 'arquetipos',
+    def: 'Distinção de E. M. Forster. Plana: construída em torno de uma única ideia, cabe numa frase. Redonda: complexa, e capaz de surpreender o leitor de modo convincente.',
+    exemplo: 'José Dias, em "Dom Casmurro", é quase todo definido pelo gosto por superlativos; Capitu escapa a qualquer frase.', fonte: 'Machado de Assis',
+    como: 'Dá para resumir o personagem numa frase? Ele já fez algo que te surpreendeu e, mesmo assim, fez sentido?',
+    rel: ['arco-personagem', 'personagem-tipo'] },
+  { id: 'personagem-tipo', termo: 'Personagem-tipo e estereótipo', camada: 'arquetipos',
+    def: 'Tipo: representa um grupo, uma profissão ou um traço social (o avarento, o malandro, o agregado). Vira estereótipo quando reduz o grupo a um clichê sem vida.',
+    exemplo: 'As máscaras da commedia dell\'arte (Arlequim, Pantaleão, Colombina) são tipos que o público reconhecia de cara.', fonte: 'teatro italiano',
+    como: 'O personagem representa só a si mesmo, ou uma classe, uma época, uma função? O livro reforça ou desmonta o tipo?',
+    rel: ['plana-redonda', 'arquetipo'] },
+);
+
 // ═══ PERGUNTAS DE INVESTIGAÇÃO ═══
 // Cada pergunta tem dicas em degraus. Os degraus vão do geral ao "onde olhar" — nunca dizem "o que é".
 // dicas: string fixa, ou {auto: 'chave'} — calculada pelo texto (aponta versos, não respostas).
@@ -840,6 +1155,15 @@ const PERGUNTAS_LIVRO = [
   'Se você pudesse fazer uma pergunta a um personagem, a quem e o quê?',
 ];
 
+// Perguntas de construção de história (sorteadas junto com as outras no Caderno)
+PERGUNTAS_LIVRO.push(
+  'Em que ponto da estrutura a história parece estar agora: apresentação, confronto, ou já perto da resolução?',
+  'Que arquétipo este personagem lembra — e em que ele foge desse arquétipo?',
+  'O livro está contando em ordem? Houve volta ao passado ou antecipação do futuro?',
+  'Quem é a sombra do protagonista: o que esse antagonista tem dele?',
+  'Que detalhe deste capítulo parece uma "espingarda na parede", esperando para disparar?',
+);
+
 // ═══ IMPRESSÕES — anotação por voz (ou escrita), com ou sem livro aberto ═══
 // Texto e metadados ficam em S.impressoes (localStorage); o áudio fica no IndexedDB ('marginalia' › 'audios').
 // Ditado: Web Speech API (Chrome/Android; precisa de internet). Áudio: MediaRecorder (funciona offline).
@@ -877,7 +1201,9 @@ const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition;
 const PODE_DITAR = !!Reconhecedor;
 const PODE_GRAVAR = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 
-const REC = { ativo: false, media: null, stream: null, chunks: [], rec: null, inicio: 0, timer: null, blob: null, dur: 0, ditado: PODE_DITAR, audio: PODE_GRAVAR, editando: null };
+// No Android, o ditado e a gravação de áudio costumam brigar pelo microfone: lá o padrão é só ditar (dá para ligar o áudio no gravador).
+const ANDROID = /Android/i.test(navigator.userAgent);
+const REC = { ativo: false, media: null, stream: null, chunks: [], rec: null, inicio: 0, timer: null, blob: null, dur: 0, ditado: PODE_DITAR, audio: PODE_GRAVAR && !(ANDROID && PODE_DITAR), editando: null };
 const urlsAudio = {};
 
 // ── utilidades ──
@@ -935,9 +1261,9 @@ function telaImpressoes() {
   lista.forEach(im => { const r = rotuloDia(im.criado); if (!atual || atual.r !== r) grupos.push(atual = { r, itens: [] }); atual.itens.push(im); });
   const opcoes = [['', 'Todas'], ['soltas', '🍃 Soltas'], ...S.livros.map(l => ['l:' + l.id, '📚 ' + l.titulo]), ...S.textos.filter(t => impressoesDe('textoId', t.id).length).map(t => ['t:' + t.id, '🔍 ' + t.titulo])];
   return `
+    ${painelLendo()}
     <div class="cab">
       <div><h2>Impressões</h2><p class="muted">O que fica de uma leitura — falado ou escrito, com o livro aberto ou não.</p></div>
-      <div class="linha"><button class="btn pri" data-acao="gravar-impressao">🎙️ Falar</button><button class="btn" data-acao="escrever-impressao">✍️ Escrever</button></div>
     </div>
     <div class="linha" style="margin-bottom:16px">
       <select id="filtro-imp" style="max-width:260px">${opcoes.map(([v, n]) => `<option value="${esc(v)}" ${f === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
@@ -947,10 +1273,38 @@ function telaImpressoes() {
       : `<div class="vazio">${todas.length ? 'Nada com esse filtro.' : 'Nenhuma impressão ainda.<br>Toque no 🎙️ (aqui ou no canto da tela, de qualquer lugar do app) e fale o que ficou de uma leitura.'}</div>`}`;
 }
 
+// ── "Lendo agora": o celular ao lado do livro de papel ──
+const livroLendo = () => S.livros.find(l => l.id === S.lendoAgora);
+function painelLendo() {
+  const l = livroLendo();
+  const venc = l ? paraRevisitar(l).length : 0;
+  return `<section class="card lendo pilha">
+    <div class="linha entre"><b>📖 Lendo agora</b>
+      ${'wakeLock' in navigator ? `<label class="small"><input type="checkbox" id="tela-acesa" ${TELA.ligada ? 'checked' : ''}> manter a tela acesa</label>` : ''}</div>
+    <select id="lendo-livro">
+      <option value="">— nenhum livro (impressões soltas) —</option>
+      ${S.livros.map(x => `<option value="${x.id}" ${x.id === S.lendoAgora ? 'selected' : ''}>${esc(x.titulo)}</option>`).join('')}
+      <option value="__novo">＋ começar um livro novo…</option>
+    </select>
+    ${l ? `<div class="linha entre">
+      <div class="passo-cap"><span class="small muted">cap.</span><button data-passo-cap="-1" aria-label="capítulo anterior">−</button><span class="n">${esc(l.capAtual || '0')}</span><button data-passo-cap="1" aria-label="próximo capítulo">＋</button></div>
+      ${venc ? `<button class="btn fino" data-ir-hipoteses>🔮 ${venc} para revisitar</button>` : ''}
+    </div>` : ''}
+    <button class="btn-falar" data-acao="gravar-impressao">🎙️ Falar${l ? ` sobre o cap. ${esc(l.capAtual || '0')}` : ''}</button>
+    <div class="linha small muted" style="justify-content:space-between"><span>A impressão já sai ligada ao livro e ao capítulo.</span><button class="link small" data-acao="escrever-impressao">✍️ prefiro escrever</button></div>
+  </section>`;
+}
+
+// Manter a tela acesa enquanto lê (Wake Lock); o sistema solta ao trocar de app, então pedimos de novo na volta
+const TELA = { ligada: false, trava: null };
+async function pedirTela() { try { TELA.trava = await navigator.wakeLock.request('screen'); } catch (e) { TELA.ligada = false; toast('Este aparelho não deixou manter a tela acesa'); render(); } }
+document.addEventListener('visibilitychange', () => { if (TELA.ligada && document.visibilityState === 'visible') pedirTela(); });
+
 // ── modal de gravação / edição ──
 function contextoAtual() {
   if (UI.aba === 'caderno' && UI.livroId) return { livroId: UI.livroId, cap: livroAtual()?.capAtual || '' };
   if (UI.aba === 'mesa' && UI.textoId) return { textoId: UI.textoId };
+  if (UI.aba === 'impressoes' && livroLendo()) return { livroId: S.lendoAgora, cap: livroLendo().capAtual || '' };
   return {};
 }
 
@@ -988,7 +1342,7 @@ function abrirImpressao({ falar = true, im = null } = {}) {
         <textarea name="texto" id="imp-texto" rows="6" placeholder="Uma imagem que ficou, uma dúvida, uma lembrança que o livro puxou…">${esc(im?.texto || '')}</textarea></label>
       <label class="campo"><span>Etiquetas (separadas por vírgula)</span><input type="text" name="tags" placeholder="ex.: ideia, aula, personagem" value="${esc(im?.tags || '')}"></label>
       ${im?.audio ? `<audio controls preload="none" data-audio-id="${im.id}"></audio>` : ''}
-      <div class="linha entre"><span></span><button class="btn pri" id="imp-salvar">Guardar impressão</button></div>
+      <div class="linha entre" style="flex-direction:row-reverse"><button class="btn pri" id="imp-salvar">Guardar impressão</button>${im ? '' : '<button class="btn" name="depois" value="mais">Guardar e falar outra</button>'}</div>
     </form>`);
   if (im?.audio) carregarAudios();
   if (!im && falar && (PODE_DITAR || PODE_GRAVAR)) iniciarGravacao();
@@ -1068,7 +1422,7 @@ function pararGravacao(mensagem) {
   status(mensagem || '<b>Pronto.</b> <span class="muted">Corrija o texto se quiser, ou toque em ● para continuar falando.</span>');
 }
 
-async function salvarImpressao(form) {
+async function salvarImpressao(form, maisUma = false) {
   if (REC.ativo) { pararGravacao(); await new Promise(r => setTimeout(r, 400)); } // deixa o MediaRecorder entregar o último pedaço
   const fd = new FormData(form);
   const sobre = (fd.get('sobre') || '').toString();
@@ -1088,6 +1442,7 @@ async function salvarImpressao(form) {
   }
   REC.blob = null; REC.editando = null;
   salvar(); fecharModal(); render(); toast('Impressão guardada');
+  if (maisUma) abrirImpressao({ falar: true });
 }
 
 async function apagarImpressao(id) {
@@ -1130,8 +1485,30 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'form-impressao') return;
-  e.preventDefault(); e.stopImmediatePropagation(); salvarImpressao(e.target);
+  e.preventDefault(); e.stopImmediatePropagation(); salvarImpressao(e.target, e.submitter?.value === 'mais');
 }, true);
+
+// painel "Lendo agora"
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-passo-cap]');
+  if (p) {
+    e.stopImmediatePropagation(); const l = livroLendo(); if (!l) return;
+    l.capAtual = String(Math.max(0, (+l.capAtual || 0) + +p.dataset.passoCap)); salvar(); render();
+    if (paraRevisitar(l).length && +p.dataset.passoCap > 0) toast('🔮 Uma hipótese chegou ao ponto de revisitar');
+    return;
+  }
+  if (e.target.closest('[data-ir-hipoteses]')) { e.stopImmediatePropagation(); UI.aba = 'caderno'; UI.livroId = S.lendoAgora; UI.secao = 'hipoteses'; render(); window.scrollTo(0, 0); }
+}, true);
+document.addEventListener('change', e => {
+  if (e.target.id === 'lendo-livro') {
+    if (e.target.value === '__novo') { UI.novoParaLendo = true; e.target.value = S.lendoAgora || ''; abrirModal(formLivro()); return; }
+    S.lendoAgora = e.target.value || null; salvar(); render();
+  }
+  if (e.target.id === 'tela-acesa') {
+    TELA.ligada = e.target.checked;
+    if (TELA.ligada) pedirTela(); else { TELA.trava?.release(); TELA.trava = null; }
+  }
+});
 
 // ═══ HIPÓTESES — previsões e suspeitas que o livro devolve depois ═══
 // Você anota "acho que…" + a pista que te fez pensar isso. Quando o capítulo atual passa do ponto marcado,
@@ -1338,7 +1715,8 @@ function salvar() { clearTimeout(salvarTimer); salvarTimer = setTimeout(() => lo
 window.addEventListener('beforeunload', () => localStorage.setItem(CHAVE, JSON.stringify(S)));
 
 const UI = {
-  aba: 'mesa', textoId: null, lente: 'som', sel: new Set(), foco: null, camadasOff: new Set(),
+  // no celular, com um livro em andamento, o app já abre nas Impressões (o painel "Lendo agora")
+  aba: matchMedia('(max-width: 640px)').matches && S.lendoAgora ? 'impressoes' : 'mesa', textoId: null, lente: 'som', sel: new Set(), foco: null, camadasOff: new Set(),
   livroId: null, secao: 'personagens', provocacao: 0,
   busca: '', filtroCamada: '', filtroImp: '', buscaImp: '',
 };
@@ -1788,17 +2166,20 @@ function telaConceitos() {
     (!q || semAcentoUI((c.termo + ' ' + c.def).toLowerCase()).includes(q)));
   return `
     <div class="cab"><div><h2>Conceitos</h2><p class="muted">Ferramentas para olhar. Os exemplos vêm de <b>outros</b> textos, para não resolver o seu.</p></div></div>
-    <div class="linha" style="margin-bottom:12px"><input type="text" id="busca-conceito" placeholder="Buscar (ex.: rima, narrador, metáfora)" value="${esc(UI.busca)}" style="max-width:380px"></div>
-    <div class="lentes" style="margin-bottom:18px">
-      <button class="chip" data-filtro="" aria-pressed="${!UI.filtroCamada}">Todos</button>
-      ${ORDEM_CAMADAS.map(c => `<button class="chip" style="--cor:${cor(c)}" data-filtro="${c}" aria-pressed="${UI.filtroCamada === c}"><span class="pt"></span>${CAMADAS[c].nome}</button>`).join('')}
-    </div>
-    <div class="grade">${lista.map(c => `
+    <div class="linha" style="margin-bottom:12px"><input type="text" id="busca-conceito" placeholder="Buscar (ex.: rima, narrador, arquétipo, flashback)" value="${esc(UI.busca)}" style="max-width:380px"></div>
+    <div class="lentes" style="margin-bottom:6px"><button class="chip" data-filtro="" aria-pressed="${!UI.filtroCamada}">Todos</button></div>
+    ${GRUPOS_CONCEITOS.map(g => `<div class="grupo-filtro"><span class="small muted">${g.nome}:</span>
+      ${g.camadas.map(c => `<button class="chip" style="--cor:${cor(c)}" data-filtro="${c}" aria-pressed="${UI.filtroCamada === c}"><span class="pt"></span>${CAMADAS[c].nome}</button>`).join('')}</div>`).join('')}
+    ${GRUPOS_CONCEITOS.map(g => {
+      const doGrupo = lista.filter(c => g.camadas.includes(c.camada));
+      if (!doGrupo.length) return '';
+      return `<h3 class="dia" style="margin-top:22px">${g.nome} · ${doGrupo.length}</h3><div class="grade">${doGrupo.map(c => `
       <article class="card conceito" style="--cor:${cor(c.camada)}" data-conceito="${c.id}">
         <div class="small muted">${CAMADAS[c.camada].emoji} ${CAMADAS[c.camada].nome}</div>
         <h3 style="margin:4px 0 6px">${esc(c.termo)}</h3>
         <div class="def">${esc(c.def)}</div>
-      </article>`).join('') || '<div class="vazio">Nada encontrado.</div>'}</div>`;
+      </article>`).join('')}</div>`;
+    }).join('') || '<div class="vazio">Nada encontrado.</div>'}`;
 }
 
 function modalConceito(id) {
@@ -2064,6 +2445,7 @@ document.addEventListener('click', e => {
 
   if (el.matches('[data-veu]')) return fecharModal();
   if ((x = d('[data-conceito]'))) { modalConceito(x.dataset.conceito); return; }
+  if ((x = d('[data-filtro]'))) { UI.filtroCamada = x.dataset.filtro; render(); return; }
   if (d('#btn-backup')) return telaBackup();
 
   // Mesa
@@ -2222,7 +2604,8 @@ document.addEventListener('submit', e => {
     }
   } else if (f.id === 'form-livro') {
     if (l && UI.livroId) Object.assign(l, { titulo: v('titulo'), autor: v('autor'), capAtual: v('capAtual') });
-    else { const novo = { id: uid(), titulo: v('titulo'), autor: v('autor'), capAtual: v('capAtual'), ateCap: '', personagens: [], cenas: [], citacoes: [], diario: [], hipoteses: [], criado: Date.now() }; S.livros.unshift(novo); UI.livroId = novo.id; UI.secao = 'personagens'; }
+    else { const novo = { id: uid(), titulo: v('titulo'), autor: v('autor'), capAtual: v('capAtual'), ateCap: '', personagens: [], cenas: [], citacoes: [], diario: [], hipoteses: [], criado: Date.now() }; S.livros.unshift(novo); UI.livroId = novo.id; UI.secao = 'personagens';
+      if (UI.novoParaLendo) { S.lendoAgora = novo.id; UI.novoParaLendo = false; } }
   } else if (f.id === 'form-personagem') {
     const caps = fd.getAll('nota-cap'), txts = fd.getAll('nota-txt');
     const notas = txts.map((tx, i) => ({ cap: caps[i], texto: tx.toString().trim() })).filter(n => n.texto);
