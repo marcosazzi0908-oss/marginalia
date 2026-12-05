@@ -2206,7 +2206,7 @@ const visivel = (l, cap) => !cap || +cap <= ate(l);
 function telaLivros() {
   return `
     <div class="cab">
-      <div><h2>Caderno do livro</h2><p class="muted">Personagens, cenas e citações — anotados por você, capítulo a capítulo.</p></div>
+      <div><h2>Caderno do livro</h2><p class="muted">Cadastre qualquer livro que estiver lendo — de papel, digital ou emprestado. Cada um vira uma pasta com personagens, cenas, hipóteses, impressões e citações.</p></div>
       <button class="btn pri" data-acao="novo-livro">＋ Novo livro</button>
     </div>
     ${S.livros.length ? `<div class="grade">${S.livros.map(l => `
@@ -2214,7 +2214,7 @@ function telaLivros() {
         <h3>${esc(l.titulo)}</h3>
         <div class="muted small">${esc(l.autor || '')}</div>
         <div class="linha small" style="margin-top:10px;gap:14px">
-          <span>📍 cap. ${esc(l.capAtual || '—')}</span><span>👤 ${l.personagens.length}</span><span>🎬 ${l.cenas.length}</span><span>❝ ${l.citacoes.length}</span><span>🔮 ${hips(l).length}</span>
+          <span>📍 cap. ${esc(l.capAtual || '—')}</span><span>👤 ${l.personagens.length}</span><span>🎬 ${l.cenas.length}</span><span>❝ ${l.citacoes.length}</span><span>🔮 ${hips(l).length}</span><span>🎙️ ${impressoesDe('livroId', l.id).length}</span>
         </div>
         ${paraRevisitar(l).length ? `<div class="etiqueta" style="margin-top:8px">🔮 ${paraRevisitar(l).length} para revisitar</div>` : ''}
       </article>`).join('')}</div>` : '<div class="vazio">Nenhum livro ainda. Comece pelo que você está lendo agora.</div>'}`;
@@ -2234,7 +2234,7 @@ function formLivro(l) {
 
 function telaLivro() {
   const l = livroAtual();
-  const secoes = [['personagens', '👤 Personagens'], ['cenas', '🎬 Cenas'], ['mapa', '🕸️ Relações'], ['hipoteses', `🔮 Hipóteses${paraRevisitar(l).length ? ` (${paraRevisitar(l).length})` : ''}`], ['citacoes', '❝ Citações'], ['diario', '📓 Diário']];
+  const secoes = [['personagens', '👤 Personagens'], ['cenas', '🎬 Cenas'], ['mapa', '🕸️ Relações'], ['hipoteses', `🔮 Hipóteses${paraRevisitar(l).length ? ` (${paraRevisitar(l).length})` : ''}`], ['impressoes', `🎙️ Impressões${impressoesDe('livroId', l.id).length ? ` (${impressoesDe('livroId', l.id).length})` : ''}`], ['citacoes', '❝ Citações'], ['diario', '📓 Diário']];
   const q = PERGUNTAS_LIVRO[UI.provocacao % PERGUNTAS_LIVRO.length];
   let corpo = '';
   if (UI.secao === 'personagens') corpo = secaoPersonagens(l);
@@ -2242,6 +2242,7 @@ function telaLivro() {
   else if (UI.secao === 'mapa') corpo = secaoMapa(l);
   else if (UI.secao === 'citacoes') corpo = secaoCitacoes(l);
   else if (UI.secao === 'hipoteses') corpo = secaoHipoteses(l);
+  else if (UI.secao === 'impressoes') corpo = secaoImpressoesLivro(l);
   else corpo = secaoDiario(l);
   return `
     <div class="linha entre"><button class="link" data-acao="voltar-livros">← Caderno</button><button class="btn fino" data-acao="editar-livro">✎ Editar livro</button></div>
@@ -2394,12 +2395,25 @@ function secaoCitacoes(l) {
     </div>`).join('') : '<div class="vazio">Nenhuma citação guardada.</div>'}`;
 }
 
+// A "pasta" de impressões do livro: tudo o que foi falado ou escrito sobre ele, por capítulo
+function secaoImpressoesLivro(l) {
+  const ims = impressoesDe('livroId', l.id).filter(im => visivel(l, im.cap));
+  const porCap = {};
+  ims.forEach(im => (porCap[im.cap || ''] = porCap[im.cap || ''] || []).push(im));
+  const caps = Object.keys(porCap).sort((a, b) => (a === '' ? -1 : b === '' ? 1 : +a - +b));
+  const data = im => new Date(im.criado).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  return `
+    <div class="linha entre" style="margin-bottom:12px"><span class="muted small">Tudo o que você falou ou escreveu sobre este livro, por capítulo.</span>
+      <span class="linha"><button class="btn pri" data-acao="gravar-impressao">🎙️ Falar</button><button class="btn" data-acao="escrever-impressao">✍️ Escrever</button></span></div>
+    ${ims.length ? caps.map(c => `<h3 class="dia">${c === '' ? 'Sem capítulo' : `Cap. ${esc(c)}`} · ${porCap[c].length}</h3>
+      ${porCap[c].map(im => htmlImpressao(im, { mostrarOrigem: false }).replace('🕰️ ', `🕰️ ${data(im)} · `)).join('')}`).join('')
+      : '<div class="vazio">Nenhuma impressão sobre este livro ainda.<br>Gravou uma solta e ela era sobre este livro? Abra a impressão (✎) e mude o "Sobre".</div>'}`;
+}
+
 function secaoDiario(l) {
   const ds = l.diario.filter(d => visivel(l, d.cap)).slice().reverse();
-  const ims = impressoesDe('livroId', l.id).filter(im => visivel(l, im.cap)).reverse();
   return `
-    <div class="linha entre" style="margin-bottom:12px"><span class="muted small">Respostas às perguntas de leitura e notas livres</span><span class="linha"><button class="btn" data-acao="gravar-impressao">🎙️ Falar</button><button class="btn" data-acao="nota-diario">＋ Nota livre</button></span></div>
-    ${ims.length ? `<h3 class="dia">🎙️ Impressões sobre este livro</h3>${ims.map(im => htmlImpressao(im, { mostrarOrigem: false }).replace('🕰️ ', `🕰️ ${new Date(im.criado).toLocaleDateString('pt-BR')} · ${im.cap ? `cap. ${esc(im.cap)} · ` : ''}`)).join('')}<h3 class="dia">📓 Diário</h3>` : ''}
+    <div class="linha entre" style="margin-bottom:12px"><span class="muted small">Respostas às perguntas de leitura e notas livres</span><button class="btn" data-acao="nota-diario">＋ Nota livre</button></div>
     ${ds.length ? ds.map(d => `<div class="card pilha" style="margin-bottom:12px">
       <div class="linha entre"><span class="cap">cap. ${esc(d.cap || '?')}</span><button class="btn fino" data-apagar-diario="${d.id}">✕</button></div>
       ${d.pergunta ? `<div style="font:italic 500 1rem var(--f-texto)" class="muted">${esc(d.pergunta)}</div>` : ''}
