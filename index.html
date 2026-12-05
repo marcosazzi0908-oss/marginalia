@@ -176,6 +176,12 @@ input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb
 .mapa svg { width: 100%; height: auto; display: block; }
 .mapa text { font-family: var(--f-ui); }
 
+/* ── hipóteses ── */
+.hipotese { margin-bottom: 10px; border-left: 4px solid var(--cor); }
+.revisoes { border-left: 2px dashed var(--line-2); padding-left: 12px; display: flex; flex-direction: column; gap: 4px; }
+.aviso-hip { margin-bottom: 14px; border: 2px solid var(--c-figura); background: color-mix(in srgb, var(--c-figura) 9%, var(--paper)); }
+#rev-estados .chip { cursor: pointer; }
+
 /* ── impressões ── */
 .dia { font-size: 1rem; text-transform: capitalize; color: var(--muted); margin: 18px 0 8px; }
 .impressao { margin-bottom: 10px; border-left: 4px solid var(--c-voz); }
@@ -1127,6 +1133,169 @@ document.addEventListener('submit', e => {
   e.preventDefault(); e.stopImmediatePropagation(); salvarImpressao(e.target);
 }, true);
 
+// ═══ HIPÓTESES — previsões e suspeitas que o livro devolve depois ═══
+// Você anota "acho que…" + a pista que te fez pensar isso. Quando o capítulo atual passa do ponto marcado,
+// o app traz a hipótese de volta e pergunta o que aconteceu. O objetivo não é acertar: é ver como você lê pistas.
+// Dados: livro.hipoteses = [{ id, cap, texto, pista, revisarNoCap, estado, revisoes: [{cap, estado, texto, data}], criado }]
+// estado: 'aberta' | 'confirmada' | 'refutada' | 'mudou'  (adiar = continua 'aberta' com novo revisarNoCap)
+
+const ESTADOS_HIP = {
+  aberta:     { nome: 'em aberto',       emoji: '⏳', cor: 'var(--c-tensao)' },
+  confirmada: { nome: 'confirmou',       emoji: '✅', cor: 'var(--c-campo)' },
+  refutada:   { nome: 'não confirmou',   emoji: '❌', cor: 'var(--c-som)' },
+  mudou:      { nome: 'virou outra',     emoji: '🔀', cor: 'var(--c-figura)' },
+};
+const PERGUNTA_REVISAO = {
+  confirmada: 'Quais pistas te levaram até aqui? Alguma você só entendeu agora?',
+  refutada: 'Que pista você leu "errado" — ou o livro te conduziu de propósito para essa expectativa? Como ele fez isso?',
+  mudou: 'Qual é a hipótese agora? O que no texto te fez reformular?',
+  aberta: 'O que você já sabe a mais do que sabia quando fez a hipótese?',
+};
+
+const hips = l => (l.hipoteses = l.hipoteses || []);
+const capNum = v => (v === '' || v == null ? null : +v);
+function paraRevisitar(l) {
+  const c = capNum(l.capAtual);
+  if (c == null) return [];
+  return hips(l).filter(h => h.estado === 'aberta' && capNum(h.revisarNoCap) != null && c >= +h.revisarNoCap && visivel(l, h.cap));
+}
+
+function avisoHipoteses(l) {
+  const r = paraRevisitar(l);
+  if (!r.length) return '';
+  return `<div class="card aviso-hip pilha">
+    <div><b>🔮 ${r.length === 1 ? 'Uma hipótese sua chegou' : `${r.length} hipóteses suas chegaram`} ao ponto de revisitar.</b>
+    <span class="muted">Você está no cap. ${esc(l.capAtual)}.</span></div>
+    <div class="linha"><button class="btn pri fino" data-revisar-hip="${r[0].id}">Revisitar agora</button>${r.length > 1 ? '<button class="btn fino" data-secao="hipoteses">Ver todas</button>' : ''}</div>
+  </div>`;
+}
+
+function htmlHipotese(l, h) {
+  const e = ESTADOS_HIP[h.estado] || ESTADOS_HIP.aberta;
+  const vencida = paraRevisitar(l).some(x => x.id === h.id);
+  const revs = (h.revisoes || []).filter(r => visivel(l, r.cap));
+  return `<article class="card hipotese pilha" style="--cor:${e.cor}">
+    <div class="linha entre small">
+      <span><span class="cap">feita no cap. ${esc(h.cap || '?')}</span> · <span style="color:${e.cor};font-weight:700">${e.emoji} ${e.nome}</span>
+        ${h.estado === 'aberta' && h.revisarNoCap ? `<span class="muted"> · revisitar no cap. ${esc(h.revisarNoCap)}</span>` : ''}</span>
+      <span class="linha" style="gap:6px"><button class="btn fino" data-editar-hip="${h.id}" title="Editar">✎</button><button class="btn fino" data-apagar-hip="${h.id}" title="Apagar">✕</button></span>
+    </div>
+    <div class="fala">“${esc(h.texto)}”</div>
+    ${h.pista ? `<div class="small"><b>Pista:</b> ${esc(h.pista)}</div>` : ''}
+    ${revs.length ? `<div class="revisoes">${revs.map(r => `<div class="small"><span class="cap">cap. ${esc(r.cap || '?')}</span> ${(ESTADOS_HIP[r.estado] || ESTADOS_HIP.aberta).emoji} ${esc(r.texto || '')}</div>`).join('')}</div>` : ''}
+    ${vencida ? `<button class="btn pri fino" data-revisar-hip="${h.id}">🔮 Revisitar agora</button>` : h.estado === 'aberta' ? `<button class="link small" data-revisar-hip="${h.id}">revisitar antes da hora</button>` : ''}
+  </article>`;
+}
+
+function secaoHipoteses(l) {
+  const todas = hips(l).filter(h => visivel(l, h.cap));
+  const venc = paraRevisitar(l);
+  const abertas = todas.filter(h => h.estado === 'aberta' && !venc.includes(h));
+  const resolvidas = todas.filter(h => h.estado !== 'aberta');
+  const conta = k => resolvidas.filter(h => h.estado === k).length;
+  return `
+    <div class="linha entre" style="margin-bottom:12px">
+      <span class="muted small">O que você acha que vai acontecer — e por quê. O livro devolve depois.</span>
+      <button class="btn pri" data-acao="nova-hipotese">＋ Hipótese</button>
+    </div>
+    ${!todas.length ? `<div class="vazio">Nenhuma hipótese ainda.<br>Comece com um “acho que…”: sobre um personagem, um segredo, um objeto que apareceu duas vezes, o fim.</div>` : ''}
+    ${venc.length ? `<h3 class="dia">🔮 Para revisitar</h3>${venc.map(h => htmlHipotese(l, h)).join('')}` : ''}
+    ${abertas.length ? `<h3 class="dia">⏳ Em aberto</h3>${abertas.map(h => htmlHipotese(l, h)).join('')}` : ''}
+    ${resolvidas.length ? `<h3 class="dia">📜 Resolvidas · ✅ ${conta('confirmada')} · ❌ ${conta('refutada')} · 🔀 ${conta('mudou')}</h3>
+      <p class="small muted">Errar uma hipótese não é perder: as que não confirmaram mostram como o livro conduz o leitor.</p>
+      ${resolvidas.slice().reverse().map(h => htmlHipotese(l, h)).join('')}` : ''}`;
+}
+
+function formHipotese(l, h) {
+  const cap = h?.cap ?? l.capAtual ?? '';
+  const rev = h?.revisarNoCap ?? (capNum(cap) != null ? +cap + 3 : '');
+  return `
+    <button class="btn fino fechar" data-acao="fechar-modal">✕</button>
+    <h2>${h ? 'Editar hipótese' : '🔮 Nova hipótese'}</h2>
+    <form id="form-hipotese" class="pilha" style="margin-top:14px" data-id="${h?.id || ''}">
+      <label class="campo"><span>Acho que…</span><textarea name="texto" rows="3" required placeholder="ex.: o irmão sabe mais do que diz sobre o incêndio">${esc(h?.texto)}</textarea></label>
+      <label class="campo"><span>O que te fez pensar isso? (a pista)</span><textarea name="pista" rows="2" placeholder="uma fala, um silêncio, um objeto, o jeito como o narrador descreve…">${esc(h?.pista)}</textarea></label>
+      <div class="linha">
+        <label class="campo" style="width:140px"><span>Estou no cap.</span><input type="number" name="cap" min="0" value="${esc(cap)}"></label>
+        <label class="campo" style="width:200px"><span>Me lembre no cap.</span><input type="number" name="revisarNoCap" min="0" value="${esc(rev)}"></label>
+      </div>
+      <p class="small muted">Quando você marcar que chegou nesse capítulo, a hipótese volta para você responder.</p>
+      <div class="linha entre"><span></span><button class="btn pri">Guardar</button></div>
+    </form>`;
+}
+
+function formRevisao(l, h) {
+  return `
+    <button class="btn fino fechar" data-acao="fechar-modal">✕</button>
+    <div class="small muted">Hipótese feita no cap. ${esc(h.cap || '?')} — agora você está no cap. ${esc(l.capAtual || '?')}</div>
+    <h2 style="margin:6px 0 10px">🔮 E agora?</h2>
+    <div class="fala" style="font-size:1.15rem">“${esc(h.texto)}”</div>
+    ${h.pista ? `<p class="small"><b>A pista era:</b> ${esc(h.pista)}</p>` : ''}
+    ${(h.revisoes || []).length ? `<div class="revisoes">${h.revisoes.map(r => `<div class="small"><span class="cap">cap. ${esc(r.cap || '?')}</span> ${(ESTADOS_HIP[r.estado] || ESTADOS_HIP.aberta).emoji} ${esc(r.texto || '')}</div>`).join('')}</div>` : ''}
+    <form id="form-revisao" class="pilha" style="margin-top:14px" data-id="${h.id}">
+      <div class="lentes" id="rev-estados">
+        ${['confirmada', 'refutada', 'mudou', 'aberta'].map(k => `<label class="chip" style="--cor:${ESTADOS_HIP[k].cor}"><input type="radio" name="estado" value="${k}" hidden>${ESTADOS_HIP[k].emoji} ${k === 'aberta' ? 'ainda não sei' : ESTADOS_HIP[k].nome}</label>`).join('')}
+      </div>
+      <label class="campo"><span id="rev-pergunta">Escolha uma opção acima.</span><textarea name="texto" rows="4"></textarea></label>
+      <label class="campo" id="rev-nova-wrap" style="display:none"><span>A hipótese reformulada (vira uma nova, em aberto)</span><textarea name="nova" rows="2"></textarea></label>
+      <label class="campo" id="rev-adiar-wrap" style="display:none;width:220px"><span>Me lembre de novo no cap.</span><input type="number" name="adiar" min="0" value="${capNum(l.capAtual) != null ? +l.capAtual + 3 : ''}"></label>
+      <div class="linha entre"><span></span><button class="btn pri">Guardar</button></div>
+    </form>`;
+}
+
+function salvarHipotese(f) {
+  const l = livroAtual(); const fd = new FormData(f); const v = k => (fd.get(k) || '').toString().trim();
+  const dados = { texto: v('texto'), pista: v('pista'), cap: v('cap'), revisarNoCap: v('revisarNoCap') };
+  const h = hips(l).find(x => x.id === f.dataset.id);
+  if (h) Object.assign(h, dados);
+  else hips(l).push({ id: uid(), ...dados, estado: 'aberta', revisoes: [], criado: Date.now() });
+  UI.secao = 'hipoteses';
+  salvar(); fecharModal(); render(); toast('Hipótese guardada');
+}
+
+function salvarRevisao(f) {
+  const l = livroAtual(); const fd = new FormData(f); const v = k => (fd.get(k) || '').toString().trim();
+  const h = hips(l).find(x => x.id === f.dataset.id);
+  const estado = v('estado');
+  if (!estado) { toast('Escolha o que aconteceu'); return; }
+  h.revisoes = h.revisoes || [];
+  h.revisoes.push({ cap: l.capAtual, estado, texto: v('texto'), data: Date.now() });
+  h.estado = estado;
+  if (estado === 'aberta') h.revisarNoCap = v('adiar') || h.revisarNoCap;
+  if (estado === 'mudou' && v('nova')) {
+    hips(l).push({ id: uid(), texto: v('nova'), pista: v('texto'), cap: l.capAtual, revisarNoCap: capNum(l.capAtual) != null ? String(+l.capAtual + 3) : '', estado: 'aberta', revisoes: [], criado: Date.now(), origem: h.id });
+  }
+  UI.secao = 'hipoteses';
+  salvar(); fecharModal(); render();
+  toast(estado === 'aberta' ? 'Fica para depois' : 'Revisão guardada');
+}
+
+// ── eventos ──
+document.addEventListener('click', e => {
+  const t = e.target;
+  let x;
+  if ((x = t.closest('[data-revisar-hip]'))) { e.stopImmediatePropagation(); const l = livroAtual(); abrirModal(formRevisao(l, hips(l).find(h => h.id === x.dataset.revisarHip))); return; }
+  if ((x = t.closest('[data-editar-hip]'))) { e.stopImmediatePropagation(); const l = livroAtual(); abrirModal(formHipotese(l, hips(l).find(h => h.id === x.dataset.editarHip))); return; }
+  if ((x = t.closest('[data-apagar-hip]'))) {
+    e.stopImmediatePropagation();
+    if (!confirm('Apagar esta hipótese e as revisões dela?')) return;
+    const l = livroAtual(); l.hipoteses = hips(l).filter(h => h.id !== x.dataset.apagarHip); salvar(); render(); return;
+  }
+  if (t.closest('[data-acao="nova-hipotese"]')) { e.stopImmediatePropagation(); abrirModal(formHipotese(livroAtual())); return; }
+}, true);
+document.addEventListener('change', e => {
+  if (e.target.name !== 'estado' || !e.target.closest('#form-revisao')) return;
+  const k = e.target.value;
+  document.querySelectorAll('#rev-estados .chip').forEach(c => c.setAttribute('aria-pressed', c.querySelector('input').checked));
+  $('#rev-pergunta').textContent = PERGUNTA_REVISAO[k];
+  $('#rev-nova-wrap').style.display = k === 'mudou' ? '' : 'none';
+  $('#rev-adiar-wrap').style.display = k === 'aberta' ? '' : 'none';
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'form-hipotese') { e.preventDefault(); e.stopImmediatePropagation(); salvarHipotese(e.target); }
+  else if (e.target.id === 'form-revisao') { e.preventDefault(); e.stopImmediatePropagation(); salvarRevisao(e.target); }
+}, true);
+
 // ═══ MARGINÁLIA — app ═══
 // Estado em localStorage ('marginalia-v1'), com cópia de segurança em arquivo JSON (⚙️).
 // Princípio: o app pergunta, dá dica em degraus e só confere DEPOIS que o leitor tentou.
@@ -1664,8 +1833,9 @@ function telaLivros() {
         <h3>${esc(l.titulo)}</h3>
         <div class="muted small">${esc(l.autor || '')}</div>
         <div class="linha small" style="margin-top:10px;gap:14px">
-          <span>📍 cap. ${esc(l.capAtual || '—')}</span><span>👤 ${l.personagens.length}</span><span>🎬 ${l.cenas.length}</span><span>❝ ${l.citacoes.length}</span>
+          <span>📍 cap. ${esc(l.capAtual || '—')}</span><span>👤 ${l.personagens.length}</span><span>🎬 ${l.cenas.length}</span><span>❝ ${l.citacoes.length}</span><span>🔮 ${hips(l).length}</span>
         </div>
+        ${paraRevisitar(l).length ? `<div class="etiqueta" style="margin-top:8px">🔮 ${paraRevisitar(l).length} para revisitar</div>` : ''}
       </article>`).join('')}</div>` : '<div class="vazio">Nenhum livro ainda. Comece pelo que você está lendo agora.</div>'}`;
 }
 
@@ -1683,13 +1853,14 @@ function formLivro(l) {
 
 function telaLivro() {
   const l = livroAtual();
-  const secoes = [['personagens', '👤 Personagens'], ['cenas', '🎬 Cenas'], ['mapa', '🕸️ Relações'], ['citacoes', '❝ Citações'], ['diario', '📓 Diário']];
+  const secoes = [['personagens', '👤 Personagens'], ['cenas', '🎬 Cenas'], ['mapa', '🕸️ Relações'], ['hipoteses', `🔮 Hipóteses${paraRevisitar(l).length ? ` (${paraRevisitar(l).length})` : ''}`], ['citacoes', '❝ Citações'], ['diario', '📓 Diário']];
   const q = PERGUNTAS_LIVRO[UI.provocacao % PERGUNTAS_LIVRO.length];
   let corpo = '';
   if (UI.secao === 'personagens') corpo = secaoPersonagens(l);
   else if (UI.secao === 'cenas') corpo = secaoCenas(l);
   else if (UI.secao === 'mapa') corpo = secaoMapa(l);
   else if (UI.secao === 'citacoes') corpo = secaoCitacoes(l);
+  else if (UI.secao === 'hipoteses') corpo = secaoHipoteses(l);
   else corpo = secaoDiario(l);
   return `
     <div class="linha entre"><button class="link" data-acao="voltar-livros">← Caderno</button><button class="btn fino" data-acao="editar-livro">✎ Editar livro</button></div>
@@ -1700,6 +1871,7 @@ function telaLivro() {
         <label class="small" title="Esconde o que foi anotado depois deste capítulo (útil para reler ou emprestar o caderno)">👁️ Mostrar até o cap. <input type="number" min="0" data-livro-campo="ateCap" value="${esc(l.ateCap)}" placeholder="tudo" style="width:80px"></label>
       </div>
     </div>
+    ${avisoHipoteses(l)}
     <div class="card provocacao pilha">
       <div class="small muted">Pergunta de leitura</div>
       <div class="q">${esc(q)}</div>
@@ -2050,7 +2222,7 @@ document.addEventListener('submit', e => {
     }
   } else if (f.id === 'form-livro') {
     if (l && UI.livroId) Object.assign(l, { titulo: v('titulo'), autor: v('autor'), capAtual: v('capAtual') });
-    else { const novo = { id: uid(), titulo: v('titulo'), autor: v('autor'), capAtual: v('capAtual'), ateCap: '', personagens: [], cenas: [], citacoes: [], diario: [], criado: Date.now() }; S.livros.unshift(novo); UI.livroId = novo.id; UI.secao = 'personagens'; }
+    else { const novo = { id: uid(), titulo: v('titulo'), autor: v('autor'), capAtual: v('capAtual'), ateCap: '', personagens: [], cenas: [], citacoes: [], diario: [], hipoteses: [], criado: Date.now() }; S.livros.unshift(novo); UI.livroId = novo.id; UI.secao = 'personagens'; }
   } else if (f.id === 'form-personagem') {
     const caps = fd.getAll('nota-cap'), txts = fd.getAll('nota-txt');
     const notas = txts.map((tx, i) => ({ cap: caps[i], texto: tx.toString().trim() })).filter(n => n.texto);
