@@ -176,6 +176,21 @@ input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb
 .mapa svg { width: 100%; height: auto; display: block; }
 .mapa text { font-family: var(--f-ui); }
 
+/* ── impressões ── */
+.dia { font-size: 1rem; text-transform: capitalize; color: var(--muted); margin: 18px 0 8px; }
+.impressao { margin-bottom: 10px; border-left: 4px solid var(--c-voz); }
+.fala { font: 400 1.05rem/1.6 var(--f-texto); white-space: pre-line; }
+.impressao audio, .modal audio { width: 100%; height: 40px; }
+.gravador { display: flex; gap: 16px; align-items: center; background: var(--paper-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.botao-rec { flex: none; width: 68px; height: 68px; border-radius: 50%; border: 0; background: #C62F2F; color: #fff; font-size: 1.7rem; cursor: pointer; box-shadow: 0 4px 14px rgba(198, 47, 47, .35); }
+.botao-rec:disabled { opacity: .35; cursor: default; }
+.botao-rec.gravando { animation: pulsa 1.3s ease-in-out infinite; font-size: 1.4rem; }
+@keyframes pulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(198, 47, 47, .5); } 50% { box-shadow: 0 0 0 14px rgba(198, 47, 47, 0); } }
+.fab { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: 60px; height: 60px; border-radius: 50%; border: 0;
+  background: var(--accent); color: var(--accent-ink); font-size: 1.6rem; cursor: pointer; box-shadow: var(--shadow); }
+.fab:hover { transform: scale(1.05); }
+@media (max-width: 640px) { .abas button { padding: 8px 10px; font-size: .9rem; } .marca small { display: none; } }
+
 /* ── folha (modal) ── */
 .veu { position: fixed; inset: 0; background: rgba(20, 14, 8, .45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
 @media (min-width: 700px) { .veu { align-items: center; } }
@@ -189,11 +204,13 @@ input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb
   <nav class="abas" id="abas">
     <button data-aba="mesa">🔍 Mesa</button>
     <button data-aba="caderno">📚 Caderno</button>
+    <button data-aba="impressoes">🎙️ Impressões</button>
     <button data-aba="conceitos">📘 Conceitos</button>
   </nav>
   <button class="icone" id="btn-backup" title="Cópia de segurança">⚙️</button>
 </div></header>
 <main id="main"></main>
+<button id="fab-voz" class="fab" title="Nova impressão por voz" aria-label="Nova impressão por voz">🎙️</button>
 <div id="camada-modal"></div>
 
 <script>
@@ -817,6 +834,299 @@ const PERGUNTAS_LIVRO = [
   'Se você pudesse fazer uma pergunta a um personagem, a quem e o quê?',
 ];
 
+// ═══ IMPRESSÕES — anotação por voz (ou escrita), com ou sem livro aberto ═══
+// Texto e metadados ficam em S.impressoes (localStorage); o áudio fica no IndexedDB ('marginalia' › 'audios').
+// Ditado: Web Speech API (Chrome/Android; precisa de internet). Áudio: MediaRecorder (funciona offline).
+// Este arquivo entra ANTES do app.js no build: aqui só há funções e listeners; o estado (S, UI) vem do app.js.
+
+const IDB = {
+  db: null,
+  abrir() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((ok, err) => {
+      const r = indexedDB.open('marginalia', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('audios');
+      r.onsuccess = () => { this.db = r.result; ok(this.db); };
+      r.onerror = () => err(r.error);
+    });
+  },
+  async op(modo, fn) {
+    const db = await this.abrir();
+    return new Promise((ok, err) => {
+      const tx = db.transaction('audios', modo); const st = tx.objectStore('audios');
+      const req = fn(st); tx.oncomplete = () => ok(req?.result); tx.onerror = () => err(tx.error);
+    });
+  },
+  put(k, v) { return this.op('readwrite', s => s.put(v, k)); },
+  get(k) { return this.op('readonly', s => s.get(k)); },
+  del(k) { return this.op('readwrite', s => s.delete(k)); },
+  async tudo() {
+    const chaves = await this.op('readonly', s => s.getAllKeys());
+    const vals = await this.op('readonly', s => s.getAll());
+    return chaves.map((k, i) => [k, vals[i]]);
+  },
+};
+
+const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+const PODE_DITAR = !!Reconhecedor;
+const PODE_GRAVAR = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+
+const REC = { ativo: false, media: null, stream: null, chunks: [], rec: null, inicio: 0, timer: null, blob: null, dur: 0, ditado: PODE_DITAR, audio: PODE_GRAVAR, editando: null };
+const urlsAudio = {};
+
+// ── utilidades ──
+const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function rotuloDia(ms) {
+  const d = new Date(ms), hoje = new Date(); const um = 86400000;
+  const zero = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((zero(hoje) - zero(d)) / um);
+  if (diff === 0) return 'Hoje'; if (diff === 1) return 'Ontem';
+  return d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: d.getFullYear() === hoje.getFullYear() ? undefined : 'numeric' });
+}
+const hora = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+function origemDe(im) {
+  if (im.livroId) { const l = S.livros.find(x => x.id === im.livroId); if (l) return `📚 ${esc(l.titulo)}${im.cap ? ` · cap. ${esc(im.cap)}` : ''}`; }
+  if (im.textoId) { const t = S.textos.find(x => x.id === im.textoId); if (t) return `🔍 ${esc(t.titulo)}`; }
+  return '🍃 solta';
+}
+const impressoesDe = (campo, id) => (S.impressoes || []).filter(im => im[campo] === id).sort((a, b) => a.criado - b.criado);
+
+// Carrega os players de áudio que estão na tela
+async function carregarAudios() {
+  for (const el of document.querySelectorAll('audio[data-audio-id]')) {
+    const id = el.dataset.audioId;
+    if (!urlsAudio[id]) { const b = await IDB.get(id).catch(() => null); if (!b) { el.replaceWith(Object.assign(document.createElement('span'), { className: 'small muted', textContent: '(áudio não está neste aparelho)' })); continue; } urlsAudio[id] = URL.createObjectURL(b); }
+    if (!el.src) el.src = urlsAudio[id];
+  }
+}
+
+// ── cartão de uma impressão (usado na aba, no diário do livro e na leitura do texto) ──
+function htmlImpressao(im, { mostrarOrigem = true } = {}) {
+  return `<article class="card impressao pilha">
+    <div class="linha entre small muted">
+      <span>🕰️ ${hora(im.criado)}${mostrarOrigem ? ` · ${origemDe(im)}` : ''}</span>
+      <span class="linha" style="gap:6px"><button class="btn fino" data-editar-impressao="${im.id}" title="Editar">✎</button><button class="btn fino" data-apagar-impressao="${im.id}" title="Apagar">✕</button></span>
+    </div>
+    ${im.texto ? `<div class="fala">${esc(im.texto)}</div>` : '<div class="small muted">(sem texto — só o áudio)</div>'}
+    ${im.audio ? `<audio controls preload="none" data-audio-id="${im.id}"></audio>` : ''}
+    ${im.tags ? `<div>${im.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="mini">#${esc(t)}</span>`).join('')}</div>` : ''}
+  </article>`;
+}
+
+// ── aba Impressões ──
+function telaImpressoes() {
+  const todas = (S.impressoes || []).slice().sort((a, b) => b.criado - a.criado);
+  const f = UI.filtroImp || '';
+  const q = semAcentoUI((UI.buscaImp || '').toLowerCase());
+  const lista = todas.filter(im => {
+    if (f === 'soltas' && (im.livroId || im.textoId)) return false;
+    if (f.startsWith('l:') && im.livroId !== f.slice(2)) return false;
+    if (f.startsWith('t:') && im.textoId !== f.slice(2)) return false;
+    if (q && !semAcentoUI(((im.texto || '') + ' ' + (im.tags || '')).toLowerCase()).includes(q)) return false;
+    return true;
+  });
+  const grupos = []; let atual = null;
+  lista.forEach(im => { const r = rotuloDia(im.criado); if (!atual || atual.r !== r) grupos.push(atual = { r, itens: [] }); atual.itens.push(im); });
+  const opcoes = [['', 'Todas'], ['soltas', '🍃 Soltas'], ...S.livros.map(l => ['l:' + l.id, '📚 ' + l.titulo]), ...S.textos.filter(t => impressoesDe('textoId', t.id).length).map(t => ['t:' + t.id, '🔍 ' + t.titulo])];
+  return `
+    <div class="cab">
+      <div><h2>Impressões</h2><p class="muted">O que fica de uma leitura — falado ou escrito, com o livro aberto ou não.</p></div>
+      <div class="linha"><button class="btn pri" data-acao="gravar-impressao">🎙️ Falar</button><button class="btn" data-acao="escrever-impressao">✍️ Escrever</button></div>
+    </div>
+    <div class="linha" style="margin-bottom:16px">
+      <select id="filtro-imp" style="max-width:260px">${opcoes.map(([v, n]) => `<option value="${esc(v)}" ${f === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <input type="text" id="busca-imp" placeholder="Buscar nas impressões e #etiquetas" value="${esc(UI.buscaImp || '')}" style="max-width:340px">
+    </div>
+    ${grupos.length ? grupos.map(g => `<h3 class="dia">${esc(g.r)}</h3>${g.itens.map(im => htmlImpressao(im)).join('')}`).join('')
+      : `<div class="vazio">${todas.length ? 'Nada com esse filtro.' : 'Nenhuma impressão ainda.<br>Toque no 🎙️ (aqui ou no canto da tela, de qualquer lugar do app) e fale o que ficou de uma leitura.'}</div>`}`;
+}
+
+// ── modal de gravação / edição ──
+function contextoAtual() {
+  if (UI.aba === 'caderno' && UI.livroId) return { livroId: UI.livroId, cap: livroAtual()?.capAtual || '' };
+  if (UI.aba === 'mesa' && UI.textoId) return { textoId: UI.textoId };
+  return {};
+}
+
+function abrirImpressao({ falar = true, im = null } = {}) {
+  REC.editando = im?.id || null; REC.blob = null; REC.dur = 0;
+  const ctx = im || contextoAtual();
+  const sobre = ctx.livroId ? 'l:' + ctx.livroId : ctx.textoId ? 't:' + ctx.textoId : '';
+  const opcoes = [['', '🍃 Solta (não é sobre um livro do app)'], ...S.livros.map(l => ['l:' + l.id, '📚 ' + l.titulo]), ...S.textos.map(t => ['t:' + t.id, '🔍 ' + t.titulo])];
+  const aviso = !PODE_DITAR && !PODE_GRAVAR ? 'Este navegador não deixa usar o microfone. Escreva abaixo.'
+    : !PODE_DITAR ? 'Este navegador grava o áudio, mas não transforma fala em texto (no Chrome do tablet transforma).' : '';
+  abrirModal(`
+    <button class="btn fino fechar" data-acao="fechar-modal">✕</button>
+    <h2>${im ? 'Editar impressão' : falar ? '🎙️ Nova impressão' : '✍️ Nova impressão'}</h2>
+    <form id="form-impressao" class="pilha" style="margin-top:14px">
+      <div class="linha" style="align-items:flex-end">
+        <label class="campo" style="flex:1;min-width:200px"><span>Sobre</span><select name="sobre" id="imp-sobre">${opcoes.map(([v, n]) => `<option value="${esc(v)}" ${v === sobre ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+        <label class="campo" id="imp-cap-wrap" style="width:100px;${sobre.startsWith('l:') ? '' : 'display:none'}"><span>Cap.</span><input type="number" name="cap" min="0" value="${esc(ctx.cap || '')}"></label>
+      </div>
+      ${im ? '' : `
+      <div class="gravador">
+        <button type="button" class="botao-rec" id="botao-rec" data-acao="alternar-gravacao" ${!PODE_DITAR && !PODE_GRAVAR ? 'disabled' : ''} aria-label="Gravar">●</button>
+        <div style="flex:1;min-width:0">
+          <div id="rec-status"><b>Toque para falar.</b> <span class="muted">Fale à vontade; você edita depois.</span></div>
+          <div class="small muted" id="rec-tempo"></div>
+          <div class="linha small" style="margin-top:6px;gap:14px">
+            ${PODE_DITAR ? `<label><input type="checkbox" id="opt-ditado" ${REC.ditado ? 'checked' : ''}> virar texto</label>` : ''}
+            ${PODE_GRAVAR ? `<label><input type="checkbox" id="opt-audio" ${REC.audio ? 'checked' : ''}> guardar o áudio</label>` : ''}
+          </div>
+        </div>
+      </div>
+      ${aviso ? `<div class="aviso small">${aviso}</div>` : ''}
+      <div id="rec-previa" class="small muted" style="font-style:italic;min-height:1.2em"></div>
+      <div id="rec-player"></div>`}
+      <label class="campo"><span>${im ? 'Texto' : 'Texto (o ditado aparece aqui; dá para corrigir e completar)'}</span>
+        <textarea name="texto" id="imp-texto" rows="6" placeholder="Uma imagem que ficou, uma dúvida, uma lembrança que o livro puxou…">${esc(im?.texto || '')}</textarea></label>
+      <label class="campo"><span>Etiquetas (separadas por vírgula)</span><input type="text" name="tags" placeholder="ex.: ideia, aula, personagem" value="${esc(im?.tags || '')}"></label>
+      ${im?.audio ? `<audio controls preload="none" data-audio-id="${im.id}"></audio>` : ''}
+      <div class="linha entre"><span></span><button class="btn pri" id="imp-salvar">Guardar impressão</button></div>
+    </form>`);
+  if (im?.audio) carregarAudios();
+  if (!im && falar && (PODE_DITAR || PODE_GRAVAR)) iniciarGravacao();
+  else $('#imp-texto')?.focus();
+}
+
+function status(html) { const s = $('#rec-status'); if (s) s.innerHTML = html; }
+
+async function iniciarGravacao() {
+  if (REC.ativo) return;
+  REC.ditado = PODE_DITAR && ($('#opt-ditado')?.checked ?? true);
+  REC.audio = PODE_GRAVAR && ($('#opt-audio')?.checked ?? true);
+  if (!REC.ditado && !REC.audio) { status('<b>Marque ao menos uma opção</b> (virar texto ou guardar o áudio).'); return; }
+  REC.ativo = true; REC.chunks = []; REC.blob = null;
+  $('#botao-rec')?.classList.add('gravando'); const b = $('#botao-rec'); if (b) b.textContent = '■';
+  REC.inicio = Date.now();
+  REC.timer = setInterval(() => { const t = $('#rec-tempo'); if (t) t.textContent = '⏺ ' + fmtDur((Date.now() - REC.inicio) / 1000); }, 500);
+
+  if (REC.audio) {
+    try {
+      REC.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      REC.media = new MediaRecorder(REC.stream);
+      REC.media.ondataavailable = e => { if (e.data.size) REC.chunks.push(e.data); };
+      REC.media.onstop = () => {
+        REC.blob = REC.chunks.length ? new Blob(REC.chunks, { type: REC.media.mimeType || 'audio/webm' }) : null;
+        REC.stream?.getTracks().forEach(t => t.stop());
+        const p = $('#rec-player');
+        if (p && REC.blob) p.innerHTML = `<audio controls src="${URL.createObjectURL(REC.blob)}"></audio>`;
+      };
+      REC.media.start(1000);
+    } catch (e) {
+      REC.audio = false;
+      if (!REC.ditado) { pararGravacao('<b>Não consegui usar o microfone.</b> Permita o acesso ao microfone para este site e tente de novo — ou escreva abaixo.'); return; }
+    }
+  }
+  if (REC.ditado) iniciarDitado();
+  status(REC.ditado ? '<b>Ouvindo…</b> <span class="muted">o texto vai aparecendo abaixo.</span>' : '<b>Gravando o áudio…</b> <span class="muted">toque em ■ para parar.</span>');
+}
+
+function iniciarDitado() {
+  const r = new Reconhecedor();
+  r.lang = 'pt-BR'; r.continuous = true; r.interimResults = true;
+  r.onresult = e => {
+    let provisorio = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const txt = e.results[i][0].transcript;
+      if (e.results[i].isFinal) {
+        const ta = $('#imp-texto'); if (!ta) continue;
+        const frase = txt.trim(); if (!frase) continue;
+        const sep = ta.value && !/\s$/.test(ta.value) ? ' ' : '';
+        ta.value += sep + frase.charAt(0).toUpperCase() + frase.slice(1) + (/[.!?…]$/.test(frase) ? '' : '.');
+      } else provisorio += txt;
+    }
+    const p = $('#rec-previa'); if (p) p.textContent = provisorio;
+  };
+  r.onerror = e => {
+    if (e.error === 'no-speech' || e.error === 'aborted') return;
+    REC.ditado = false;
+    const msg = e.error === 'network' ? 'o ditado precisa de internet' : e.error === 'audio-capture' ? 'o microfone está ocupado pela gravação de áudio — desmarque "guardar o áudio" para ditar' : e.error === 'not-allowed' ? 'o microfone não foi permitido' : 'erro ' + e.error;
+    if (REC.audio) status(`<b>Gravando só o áudio</b> <span class="muted">(${msg}).</span>`);
+    else pararGravacao(`<b>Ditado parou:</b> <span class="muted">${msg}. Você pode escrever abaixo.</span>`);
+  };
+  r.onend = () => { if (REC.ativo && REC.ditado) { try { r.start(); } catch (e) {} } }; // o Chrome encerra sozinho após silêncio
+  REC.rec = r;
+  try { r.start(); } catch (e) { REC.ditado = false; }
+}
+
+function pararGravacao(mensagem) {
+  if (!REC.ativo) return;
+  REC.ativo = false;
+  clearInterval(REC.timer); REC.dur = Math.round((Date.now() - REC.inicio) / 1000);
+  try { REC.rec?.stop(); } catch (e) {} REC.rec = null;
+  if (REC.media && REC.media.state !== 'inactive') REC.media.stop(); else REC.stream?.getTracks().forEach(t => t.stop());
+  const b = $('#botao-rec'); if (b) { b.classList.remove('gravando'); b.textContent = '●'; }
+  const p = $('#rec-previa'); if (p) p.textContent = '';
+  const t = $('#rec-tempo'); if (t) t.textContent = REC.dur ? `${fmtDur(REC.dur)} gravados` : '';
+  status(mensagem || '<b>Pronto.</b> <span class="muted">Corrija o texto se quiser, ou toque em ● para continuar falando.</span>');
+}
+
+async function salvarImpressao(form) {
+  if (REC.ativo) { pararGravacao(); await new Promise(r => setTimeout(r, 400)); } // deixa o MediaRecorder entregar o último pedaço
+  const fd = new FormData(form);
+  const sobre = (fd.get('sobre') || '').toString();
+  const dados = {
+    texto: (fd.get('texto') || '').toString().trim(), tags: (fd.get('tags') || '').toString().trim(),
+    livroId: sobre.startsWith('l:') ? sobre.slice(2) : null, textoId: sobre.startsWith('t:') ? sobre.slice(2) : null,
+    cap: sobre.startsWith('l:') ? (fd.get('cap') || '').toString() : '',
+  };
+  S.impressoes = S.impressoes || [];
+  if (REC.editando) {
+    Object.assign(S.impressoes.find(x => x.id === REC.editando), dados);
+  } else {
+    if (!dados.texto && !REC.blob) { toast('Nada para guardar ainda'); return; }
+    const im = { id: uid(), criado: Date.now(), ...dados, audio: false, dur: REC.dur };
+    if (REC.blob) { await IDB.put(im.id, REC.blob); im.audio = true; }
+    S.impressoes.push(im);
+  }
+  REC.blob = null; REC.editando = null;
+  salvar(); fecharModal(); render(); toast('Impressão guardada');
+}
+
+async function apagarImpressao(id) {
+  if (!confirm('Apagar esta impressão (texto e áudio)? Isso não pode ser desfeito, a não ser por uma cópia de segurança.')) return;
+  S.impressoes = S.impressoes.filter(x => x.id !== id);
+  await IDB.del(id).catch(() => {});
+  if (urlsAudio[id]) { URL.revokeObjectURL(urlsAudio[id]); delete urlsAudio[id]; }
+  salvar(); render();
+}
+
+// ── cópia de segurança com os áudios ──
+const blobParaDataURL = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+async function exportarComAudios() {
+  const audios = {};
+  for (const [k, b] of await IDB.tudo().catch(() => [])) if (b) audios[k] = await blobParaDataURL(b);
+  return { ...S, audios };
+}
+async function importarAudios(audios) {
+  for (const [k, url] of Object.entries(audios || {})) {
+    const b = await (await fetch(url)).blob(); await IDB.put(k, b);
+  }
+}
+
+// ── eventos próprios ──
+document.addEventListener('click', e => {
+  const x = e.target.closest('[data-acao="alternar-gravacao"]');
+  if (x) { e.stopImmediatePropagation(); REC.ativo ? pararGravacao() : iniciarGravacao(); return; }
+  if (e.target.closest('#fab-voz')) { abrirImpressao({ falar: true }); return; }
+  const ed = e.target.closest('[data-editar-impressao]');
+  if (ed) { abrirImpressao({ im: S.impressoes.find(i => i.id === ed.dataset.editarImpressao) }); return; }
+  const ap = e.target.closest('[data-apagar-impressao]');
+  if (ap) { apagarImpressao(ap.dataset.apagarImpressao); return; }
+}, true);
+document.addEventListener('change', e => {
+  if (e.target.id === 'imp-sobre') { const w = $('#imp-cap-wrap'); if (w) w.style.display = e.target.value.startsWith('l:') ? '' : 'none'; }
+  if (e.target.id === 'filtro-imp') { UI.filtroImp = e.target.value; render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'busca-imp') { UI.buscaImp = e.target.value; const pos = e.target.selectionStart; render(); const b = $('#busca-imp'); b.focus(); b.setSelectionRange(pos, pos); }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'form-impressao') return;
+  e.preventDefault(); e.stopImmediatePropagation(); salvarImpressao(e.target);
+}, true);
+
 // ═══ MARGINÁLIA — app ═══
 // Estado em localStorage ('marginalia-v1'), com cópia de segurança em arquivo JSON (⚙️).
 // Princípio: o app pergunta, dá dica em degraus e só confere DEPOIS que o leitor tentou.
@@ -846,10 +1156,11 @@ function novoEstado() {
     versao: 1,
     textos: TEXTOS_EXEMPLO.map(t => ({ ...t, criado: Date.now(), etapa: 'ler', impressao: '', marcas: [], respostas: {}, dicas: {}, contagem: {}, esquema: '', leitura: '', mudou: '', duvida: '', evidencias: [] })),
     livros: [],
+    impressoes: [],
   };
 }
 function carregar() {
-  try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && s.versao) return s; } catch (e) {}
+  try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && s.versao) { s.impressoes = s.impressoes || []; return s; } } catch (e) {}
   return novoEstado();
 }
 let S = carregar();
@@ -860,7 +1171,7 @@ window.addEventListener('beforeunload', () => localStorage.setItem(CHAVE, JSON.s
 const UI = {
   aba: 'mesa', textoId: null, lente: 'som', sel: new Set(), foco: null, camadasOff: new Set(),
   livroId: null, secao: 'personagens', provocacao: 0,
-  busca: '', filtroCamada: '',
+  busca: '', filtroCamada: '', filtroImp: '', buscaImp: '',
 };
 
 const textoAtual = () => S.textos.find(t => t.id === UI.textoId);
@@ -872,8 +1183,10 @@ function render() {
   const m = $('#main');
   if (UI.aba === 'mesa') m.innerHTML = UI.textoId && textoAtual() ? telaTexto() : telaBiblioteca();
   else if (UI.aba === 'caderno') m.innerHTML = UI.livroId && livroAtual() ? telaLivro() : telaLivros();
+  else if (UI.aba === 'impressoes') m.innerHTML = telaImpressoes();
   else m.innerHTML = telaConceitos();
   if (UI.aba === 'mesa' && UI.textoId) posRenderTexto();
+  carregarAudios();
 }
 
 $('#abas').addEventListener('click', e => {
@@ -1289,6 +1602,7 @@ function etapaLeitura(t) {
         </div>
       </div>
       <div class="painel">
+        ${impressoesDe('textoId', t.id).length ? `<div class="card pilha"><h3>🎙️ Suas impressões sobre este texto</h3>${impressoesDe('textoId', t.id).map(im => htmlImpressao(im, { mostrarOrigem: false })).join('')}</div>` : ''}
         <div class="card pilha">
           <h3>Evidências</h3>
           <p class="small muted">Escolha as marcas que sustentam a sua leitura. Se nenhuma sustenta, talvez a leitura precise mudar — ou falte procurar.</p>
@@ -1529,8 +1843,10 @@ function secaoCitacoes(l) {
 
 function secaoDiario(l) {
   const ds = l.diario.filter(d => visivel(l, d.cap)).slice().reverse();
+  const ims = impressoesDe('livroId', l.id).filter(im => visivel(l, im.cap)).reverse();
   return `
-    <div class="linha entre" style="margin-bottom:12px"><span class="muted small">Respostas às perguntas de leitura e notas livres</span><button class="btn" data-acao="nota-diario">＋ Nota livre</button></div>
+    <div class="linha entre" style="margin-bottom:12px"><span class="muted small">Respostas às perguntas de leitura e notas livres</span><span class="linha"><button class="btn" data-acao="gravar-impressao">🎙️ Falar</button><button class="btn" data-acao="nota-diario">＋ Nota livre</button></span></div>
+    ${ims.length ? `<h3 class="dia">🎙️ Impressões sobre este livro</h3>${ims.map(im => htmlImpressao(im, { mostrarOrigem: false }).replace('🕰️ ', `🕰️ ${new Date(im.criado).toLocaleDateString('pt-BR')} · ${im.cap ? `cap. ${esc(im.cap)} · ` : ''}`)).join('')}<h3 class="dia">📓 Diário</h3>` : ''}
     ${ds.length ? ds.map(d => `<div class="card pilha" style="margin-bottom:12px">
       <div class="linha entre"><span class="cap">cap. ${esc(d.cap || '?')}</span><button class="btn fino" data-apagar-diario="${d.id}">✕</button></div>
       ${d.pergunta ? `<div style="font:italic 500 1rem var(--f-texto)" class="muted">${esc(d.pergunta)}</div>` : ''}
@@ -1554,13 +1870,13 @@ function abrirModal(html) {
   $('#camada-modal').innerHTML = `<div class="veu" data-veu><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
   const f = $('#camada-modal input, #camada-modal textarea'); if (f && !f.value) f.focus();
 }
-function fecharModal() { $('#camada-modal').innerHTML = ''; }
+function fecharModal() { if (REC.ativo) pararGravacao(); $('#camada-modal').innerHTML = ''; }
 
 function telaBackup() {
   abrirModal(`
     <button class="btn fino fechar" data-acao="fechar-modal">✕</button>
     <h2>Cópia de segurança</h2>
-    <p class="muted">Tudo fica guardado só neste aparelho, dentro do navegador. Baixe uma cópia de vez em quando — e use-a para levar o caderno do PC para o tablet.</p>
+    <p class="muted">Tudo fica guardado só neste aparelho, dentro do navegador. Baixe uma cópia de vez em quando — e use-a para levar o caderno do PC para o tablet. A cópia leva junto os áudios das impressões.</p>
     <div class="pilha" style="margin-top:14px">
       <button class="btn pri" data-acao="exportar">⬇️ Baixar cópia (.json)</button>
       <label class="btn" style="text-align:center">⬆️ Restaurar de um arquivo<input type="file" accept=".json,application/json" id="importar" hidden></label>
@@ -1672,11 +1988,16 @@ document.addEventListener('click', e => {
     case 'responder-provocacao': abrirModal(formDiario(l, PERGUNTAS_LIVRO[UI.provocacao % PERGUNTAS_LIVRO.length])); break;
     case 'nota-diario': abrirModal(formDiario(l, '')); break;
     case 'exportar': {
-      const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-      a.download = `marginalia-${new Date().toISOString().slice(0, 10)}.json`; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000); break;
+      exportarComAudios().then(dados => {
+        const blob = new Blob([JSON.stringify(dados)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = `marginalia-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      });
+      break;
     }
+    case 'gravar-impressao': abrirImpressao({ falar: true }); break;
+    case 'escrever-impressao': abrirImpressao({ falar: false }); break;
   }
 });
 
@@ -1706,8 +2027,9 @@ document.addEventListener('change', e => {
         const novo = JSON.parse(r.result);
         if (!novo.versao || !Array.isArray(novo.textos)) throw new Error('formato');
         if (!confirm(`Substituir o que está neste aparelho por esta cópia (${novo.textos.length} textos, ${(novo.livros || []).length} livros)?`)) return;
-        S = { livros: [], ...novo }; localStorage.setItem(CHAVE, JSON.stringify(S));
-        UI.textoId = null; UI.livroId = null; fecharModal(); render(); toast('Cópia restaurada');
+        const { audios, ...resto } = novo;
+        S = { livros: [], impressoes: [], ...resto }; localStorage.setItem(CHAVE, JSON.stringify(S));
+        importarAudios(audios).then(() => { UI.textoId = null; UI.livroId = null; fecharModal(); render(); toast('Cópia restaurada'); });
       } catch (err) { alert('Este arquivo não parece uma cópia da Marginália.'); }
     };
     r.readAsText(el.files[0]);
